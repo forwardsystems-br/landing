@@ -1,0 +1,7 @@
+{
+  // Site estático da Forward Systems, servido como Worker (só arquivos, sem código).
+  // O "name" precisa ser igual ao nome do Worker no painel da Cloudflare, senão o build falha.
+  "name": "forwardsystems",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" }
+}

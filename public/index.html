@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forward Systems · Software sob medida</title>
+<meta name="description" content="Sistemas de gestão, integrações e IA em documentos, desenhados na lógica da sua empresa. Diagnóstico gratuito de 45 minutos.">
+<meta name="theme-color" content="#090D13">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Forward Systems">
+<meta property="og:title" content="Forward Systems · Software sob medida">
+<meta property="og:description" content="Sistemas de gestão, integrações e IA em documentos, desenhados na lógica da sua empresa. Diagnóstico gratuito de 45 minutos.">
+<meta property="og:url" content="https://forwardsystems.forwardsystems-br.workers.dev/">
+<meta property="og:image" content="https://forwardsystems.forwardsystems-br.workers.dev/og.png">
+<link rel="canonical" href="https://forwardsystems.forwardsystems-br.workers.dev/">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="fs-favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Martian+Mono:wght@300..600&display=swap" rel="stylesheet">
+<style>
+/* LANDING v2 · protótipo da primeira dobra (15/12/2026)
+   IDEIA  a rede da logo é a operação do cliente: nós soltos → conectados → viram a planta técnica de uma
+          distribuidora → o fluxo de dados corre → tudo se recolhe na própria logo.
+   3D     sem biblioteca: canvas 2D, projeção em perspectiva escrita à mão. Leve no 4G de propósito.
+   TIPO   Archivo variável (largura 62–125, anima com o scroll) + Martian Mono nas anotações. Ambas grátis (OFL).
+   COR    noite #090D13, grade de planta em azul técnico #8CB8E8, branco frio no texto. Nada de roxo, nada de vidro. */
+:root{--bg:#090D13;--ink:#E9EEF4;--ink2:#8E9BAC;--ink3:#566577;--tech:#8CB8E8;--hot:#D6E8FF;--line:rgba(140,184,232,.24);--c1:#EEF1F5;--c2:#8CB8E8;
+ --pad:clamp(20px,3vw,40px)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scrollbar-color:#2A3647 var(--bg)}
+body{margin:0;color:var(--ink);font-family:Archivo,system-ui,sans-serif;background:var(--bg);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.mono{font-family:"Martian Mono",ui-monospace,monospace}
+a{color:inherit}
+::selection{background:var(--tech);color:var(--bg)}
+
+.stage{position:relative;height:calc(100vh + 9 * 80vh)}
+.sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
+ background:
+  radial-gradient(ellipse 75% 75% at 64% 50%,transparent 25%,rgba(9,13,19,.9) 100%),
+  linear-gradient(rgba(140,184,232,.075) 1px,transparent 1px) -1px -1px/120px 120px,
+  linear-gradient(90deg,rgba(140,184,232,.075) 1px,transparent 1px) -1px -1px/120px 120px,
+  linear-gradient(rgba(140,184,232,.035) 1px,transparent 1px) -1px -1px/24px 24px,
+  linear-gradient(90deg,rgba(140,184,232,.035) 1px,transparent 1px) -1px -1px/24px 24px,
+  var(--bg)}
+#gl{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;display:block}
+#gl.drag{cursor:grabbing}
+
+/* moldura de folha técnica */
+.frame{position:absolute;inset:14px;border:1px solid var(--line);pointer-events:none;z-index:1}
+.frame::before,.frame::after{content:"";position:absolute;left:0;right:0;height:7px;
+ background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(140,184,232,.5) 0 1px,transparent 1px 120px)}
+.frame::before{top:0;background-size:100% 4px,100% 7px;background-repeat:no-repeat}
+.frame::after{bottom:0;transform:scaleY(-1);background-size:100% 4px,100% 7px;background-repeat:no-repeat}
+.corner{position:absolute;width:14px;height:14px;border-color:var(--tech);border-style:solid;z-index:1;pointer-events:none}
+.corner.a{top:9px;left:9px;border-width:1px 0 0 1px}.corner.b{top:9px;right:9px;border-width:1px 1px 0 0}
+.corner.c{bottom:9px;left:9px;border-width:0 0 1px 1px}.corner.d{bottom:9px;right:9px;border-width:0 1px 1px 0}
+
+header.top{position:absolute;top:calc(var(--pad) - 4px);left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;gap:20px;z-index:4}
+.logo{height:46px;width:auto;display:block}
+nav{display:flex;align-items:center;gap:26px}
+nav a{font:500 10.5px/1 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);text-decoration:none}
+nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:12px;font:500 11px/1 "Martian Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+ color:var(--ink);text-decoration:none;border:1px solid var(--tech);padding:14px 18px;background:rgba(140,184,232,.06);position:relative;transition:background .2s,color .2s}
+.btn:hover{background:var(--tech);color:var(--bg)}
+.btn.big{font-size:12px;padding:18px 22px}
+.btn .arr{display:inline-block;transition:transform .2s}
+.btn:hover .arr{transform:translateX(4px)}
+nav .btn{padding:11px 14px;color:var(--ink)}
+:focus-visible{outline:1.5px solid var(--hot);outline-offset:4px}
+
+.panel{position:absolute;left:var(--pad);top:clamp(92px,13vh,130px);bottom:clamp(116px,16vh,150px);display:flex;flex-direction:column;justify-content:center;width:min(560px,44vw,calc(100vw - 600px));z-index:3;opacity:0;pointer-events:none}
+.panel{transform:translateY(22px);visibility:hidden;transition:opacity .45s ease,transform .9s cubic-bezier(.16,.8,.12,1),visibility 0s .45s}
+.panel.on{opacity:1;transform:none;visibility:visible;transition:opacity .6s ease .12s,transform 1s cubic-bezier(.16,.8,.12,1) .12s,visibility 0s}
+.panel h2{font-stretch:72%;transition:font-stretch .5s ease}
+.panel.on h2{font-stretch:112%;transition:font-stretch 1.2s cubic-bezier(.16,.8,.12,1) .15s}
+.panel .act{pointer-events:auto}
+.panel:not(.on) .act{pointer-events:none}
+.kick{display:flex;align-items:center;gap:12px;font:500 11px/1 "Martian Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--tech)}
+.kick::before{content:"";width:28px;height:1px;background:var(--tech)}
+h1,h2{margin:20px 0 22px;font-weight:720;line-height:.9;letter-spacing:-.025em;text-wrap:balance;font-stretch:112%}
+h1{font-size:clamp(38px,min(6.6vw,10.5vh),104px)}
+h2{font-size:clamp(32px,min(5vw,8.4vh),78px)}
+h1 em,h2 em{font-style:normal;color:var(--tech)}
+.lead{font-size:clamp(16px,1.25vw,19px);line-height:1.58;color:var(--ink2);max-width:44ch;margin:0}
+.lead b{color:var(--ink);font-weight:560}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:34px}
+.meta{font:400 10.5px/1.5 "Martian Mono",monospace;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+.hint{margin-top:min(42px,4vh);display:flex;gap:22px;font:400 10px/1 "Martian Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.hint span::before{content:"◇ ";color:var(--tech)}
+
+.dock{position:absolute;left:50%;bottom:calc(var(--pad) - 12px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:14px}
+.nb{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);color:var(--ink);background:rgba(9,13,19,.75);transition:border-color .2s,background .2s,opacity .2s}
+.nb svg{width:16px;height:16px}
+.nb:hover{border-color:var(--tech);background:rgba(140,184,232,.12)}
+.nb.next{width:54px;height:54px;border-color:var(--tech);background:rgba(140,184,232,.08)}
+.nb.next:hover{background:var(--tech);color:var(--bg)}
+.nb[aria-disabled=true]{opacity:.28;cursor:default;pointer-events:none}
+.nb:focus-visible{outline:1.5px solid var(--hot);outline-offset:3px}
+.nb.next.nudge svg{animation:nudge 2.6s ease-in-out infinite}
+@keyframes nudge{0%,70%,100%{transform:none}80%{transform:translateX(4px)}90%{transform:translateX(0)}}
+.segs{display:grid;gap:9px;width:clamp(210px,22vw,300px)}
+.lab{font:500 9.5px/1 "Martian Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);text-align:center;white-space:nowrap}
+.lab b{color:var(--hot);font-weight:500}
+.bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.bars button{all:unset;cursor:pointer;height:14px;display:flex;align-items:center}
+.bars button:focus-visible{outline:1.5px solid var(--hot)}
+.bars i{display:block;width:100%;height:2px;background:rgba(140,184,232,.2);position:relative;overflow:hidden}
+.bars i::after{content:"";position:absolute;inset:0;background:var(--hot);transform-origin:left;transform:scaleX(var(--f,0))}
+.bars button:hover i{background:rgba(140,184,232,.45)}
+
+.hud{position:absolute;left:var(--pad);bottom:calc(var(--pad) - 6px);z-index:3;display:flex;flex-direction:column;gap:6px;font:400 9.5px/1 "Martian Mono",monospace;letter-spacing:.08em;color:var(--ink3);text-transform:uppercase;pointer-events:none}
+.hud b{font-weight:500;color:var(--ink2);font-variant-numeric:tabular-nums}
+.tb{position:absolute;right:var(--pad);bottom:calc(var(--pad) - 8px);z-index:3;display:grid;grid-template-columns:auto auto auto;border:1px solid var(--line);font:400 9px/1.2 "Martian Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);background:rgba(9,13,19,.7);pointer-events:none}
+.tb div{padding:6px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tb div:nth-child(3n){border-right:0}.tb div:nth-last-child(-n+3){border-bottom:0}
+.tb b{display:block;font-weight:500;color:var(--ink);font-size:10px;margin-top:3px}
+.tb .wide{grid-column:span 2}
+
+.tip{position:absolute;z-index:5;pointer-events:none;font:400 10px/1.45 "Martian Mono",monospace;letter-spacing:.04em;color:var(--ink2);
+ background:rgba(9,13,19,.92);border:1px solid var(--tech);padding:8px 11px;opacity:0;transition:opacity .15s;white-space:nowrap}
+.tip b{display:block;color:var(--hot);font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:10.5px}
+
+/* seções depois da sequência: mesma folha técnica, conteúdo parado */
+.sec{position:relative;padding:clamp(80px,10vw,150px) var(--pad);border-top:1px solid var(--line);
+ background:linear-gradient(rgba(140,184,232,.03) 1px,transparent 1px) -1px -1px/24px 24px,linear-gradient(90deg,rgba(140,184,232,.03) 1px,transparent 1px) -1px -1px/24px 24px,var(--bg)}
+.sec.alt{background:linear-gradient(rgba(140,184,232,.03) 1px,transparent 1px) -1px -1px/24px 24px,linear-gradient(90deg,rgba(140,184,232,.03) 1px,transparent 1px) -1px -1px/24px 24px,#0B1119}
+.w{max-width:1180px;margin:0 auto}
+.sh{max-width:780px;margin-bottom:clamp(36px,5vw,56px)}
+.sh h2,.sec h2{font-size:clamp(36px,5vw,72px);margin:16px 0 18px}
+.note{font:400 11px/1.7 "Martian Mono",monospace;color:var(--ink3);letter-spacing:.03em;margin:20px 0 0;max-width:86ch}
+.code{font:500 10px/1 "Martian Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--tech)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.card{padding:clamp(22px,2.4vw,32px);border-right:1px solid var(--line);display:flex;flex-direction:column;background:rgba(9,13,19,.55);transition:background .3s}
+.card:last-child{border-right:0}
+.card:hover{background:rgba(140,184,232,.05)}
+.ch{display:flex;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px dashed var(--line);margin-bottom:24px}
+.ch span:last-child{color:var(--ink3)}
+.card h3{font-size:clamp(26px,2.5vw,36px);line-height:1;font-weight:720;letter-spacing:-.02em;margin:0 0 12px;font-stretch:104%}
+.card p{color:var(--ink2);margin:0 0 20px;line-height:1.55}
+.card ul{list-style:none;margin:0 0 26px;padding:0}
+.card li{padding:8px 0;border-top:1px solid rgba(140,184,232,.1);font-size:15.5px}
+.card li::before{content:"+";font-family:"Martian Mono",monospace;color:var(--tech);margin-right:10px}
+.card dl{margin:auto 0 0;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px;font:500 10.5px/1 "Martian Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.card dt{color:var(--ink3)}.card dd{margin:0;color:var(--ink)}
+.sub{font-size:clamp(28px,3.2vw,44px);font-weight:720;letter-spacing:-.02em;margin:clamp(72px,8vw,110px) 0 10px;font-stretch:108%}
+.g6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:30px}
+.g6 div{padding:24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transition:background .3s}
+.g6 div:hover{background:rgba(140,184,232,.04)}
+.g6 b{display:block;font-size:19px;font-weight:640;margin:12px 0 6px}
+.g6 span:not(.code){color:var(--ink2);font-size:15.5px;line-height:1.5}
+.menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:30px}
+.grp{padding:24px 22px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transition:background .3s}
+.grp:hover{background:rgba(140,184,232,.04)}
+.grp h4{font-size:21px;font-weight:660;letter-spacing:-.01em;margin:12px 0 6px}
+.grp p{color:var(--ink2);font-size:14.5px;line-height:1.45;margin:0 0 16px;min-height:3em}
+.grp ul{list-style:none;margin:0;padding:0}
+.grp li{padding:7px 0;border-top:1px solid rgba(140,184,232,.1);font-size:15.5px;color:var(--ink)}
+.grp li::before{content:"+";font-family:"Martian Mono",monospace;color:var(--tech);margin-right:9px}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.set div{padding:26px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transition:background .3s}
+.set div:hover{background:rgba(140,184,232,.04)}
+.set b{display:block;font-size:clamp(20px,1.7vw,24px);font-weight:660;letter-spacing:-.01em;margin:12px 0 8px}
+.set span:not(.code){color:var(--ink2);font-size:15.5px;line-height:1.5}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);counter-reset:n}
+.steps li{padding:30px 26px 10px 0;counter-increment:n;position:relative}
+.steps li::after{content:"";position:absolute;top:-1px;left:0;width:44px;height:2px;background:var(--tech)}
+.steps li::before{content:"0" counter(n);display:block;font:700 68px/1 Archivo,sans-serif;font-stretch:125%;color:transparent;-webkit-text-stroke:1px var(--tech);margin-bottom:22px}
+.steps h3{font-size:21px;margin:0 0 8px;font-weight:650}
+.steps p{color:var(--ink2);margin:0;font-size:15.5px;line-height:1.55}
+.prin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start}
+.prin h2{margin-top:16px}
+.prin ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.prin li{padding:24px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 18px}
+.prin li .code{padding-top:6px}
+.prin b{font-size:20px;font-weight:640}
+.prin li span:not(.code){grid-column:2;color:var(--ink2);line-height:1.55}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.plans div{padding:clamp(22px,2.4vw,32px);border-right:1px solid var(--line)}
+.plans div:last-child{border-right:0}
+.plans h3{font-size:clamp(24px,2.2vw,30px);font-weight:700;margin:14px 0 10px}
+.plans p{color:var(--ink2);margin:0;line-height:1.55}
+.faq{max-width:900px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:24px 0;display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:clamp(18px,1.6vw,22px);font-weight:560}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 22px/1 "Martian Mono",monospace;color:var(--tech);transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq summary:hover{color:var(--hot)}
+.faq p{color:var(--ink2);margin:0 0 26px;max-width:72ch;line-height:1.6}
+.close h2{font-size:clamp(46px,8vw,128px);margin:18px 0 22px}
+.close .lead{max-width:52ch}
+.chan{display:flex;flex-wrap:wrap;gap:12px 14px;margin-top:38px;align-items:center}
+.btn.ghost{border-color:var(--line);background:transparent}
+.btn.ghost:hover{border-color:var(--tech);background:rgba(140,184,232,.1);color:var(--ink)}
+.mail{font:400 11px/1.6 "Martian Mono",monospace;color:var(--ink3);letter-spacing:.04em;margin-top:22px}
+.mail a{color:var(--ink2)}
+footer{padding:34px var(--pad);border-top:1px solid var(--line);background:var(--bg)}
+footer .w{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px 40px;align-items:start}
+footer .logo{height:40px;width:112px}
+footer p{margin:0;font:400 10.5px/1.7 "Martian Mono",monospace;color:var(--ink3);letter-spacing:.04em;max-width:70ch}
+footer nav{gap:18px}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform 1s cubic-bezier(.16,.8,.12,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+
+@media (max-width:860px){
+ nav a:not(.btn){display:none}
+ .logo{height:36px}
+ .panel{top:auto;bottom:96px;width:auto;right:var(--pad);display:block}
+ h1{font-size:clamp(38px,11vw,58px);margin:14px 0 14px}
+ h2{font-size:clamp(32px,9.4vw,50px);margin:14px 0 14px}
+ .lead{font-size:15.5px}
+ .row{margin-top:22px}
+ .hint{display:none}
+ .tb,.hud{display:none}
+ .dock{left:var(--pad);right:var(--pad);transform:none;bottom:20px;justify-content:space-between}
+ .segs{flex:1;width:auto}
+ .cards,.g6,.plans,.prin,footer .w{grid-template-columns:minmax(0,1fr)}
+ .card,.plans div{border-right:0;border-bottom:1px solid var(--line)}
+ .card:last-child,.plans div:last-child{border-bottom:0}
+ .steps,.menu,.set{grid-template-columns:minmax(0,1fr)}
+ .grp p{min-height:0}
+ .steps li{padding-right:0}
+ .prin li{grid-template-columns:minmax(0,1fr)}
+ .prin li span:not(.code){grid-column:1}
+}
+@media (max-height:640px) and (min-width:861px){.tb{display:none}}
+@media (max-width:1100px) and (min-width:861px){.hud{display:none}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.g6,.menu,.set{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<section class="stage" id="topo">
+ <div class="sticky">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="frame"></div><i class="corner a"></i><i class="corner b"></i><i class="corner c"></i><i class="corner d"></i>
+
+  <header class="top">
+   <a href="#topo" aria-label="Forward Systems, início"><svg class="logo" viewBox="30 30 614 220" role="img" aria-label="Forward Systems" xmlns="http://www.w3.org/2000/svg"><svg x="40.0" y="40.0" width="200.0" height="200.0" viewBox="0 0 200 200"><defs><linearGradient id="rga4" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--c1)"/><stop offset="1" stop-color="var(--c2)"/></linearGradient></defs><path d="M182.8,64.8 A90,90 0 1 1 135.2,17.2" fill="none" stroke="url(#rga4)" stroke-width="6" stroke-linecap="round"/><line x1="100" y1="22" x2="62" y2="34" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.32"/><line x1="100" y1="22" x2="94" y2="58" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.37"/><line x1="100" y1="22" x2="126" y2="74" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.41"/><line x1="62" y1="34" x2="36" y2="64" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.33"/><line x1="62" y1="34" x2="94" y2="58" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.41"/><line x1="36" y1="64" x2="24" y2="104" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.29"/><line x1="36" y1="64" x2="70" y2="86" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.39"/><line x1="94" y1="58" x2="70" y2="86" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.47"/><line x1="94" y1="58" x2="126" y2="74" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.49"/><line x1="150" y1="78" x2="128" y2="108" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.44"/><line x1="150" y1="78" x2="176" y2="104" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.35"/><line x1="150" y1="78" x2="126" y2="74" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.46"/><line x1="24" y1="104" x2="40" y2="136" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.30"/><line x1="24" y1="104" x2="58" y2="112" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.35"/><line x1="70" y1="86" x2="58" y2="112" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.45"/><line x1="70" y1="86" x2="86" y2="114" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.50"/><line x1="40" y1="136" x2="72" y2="172" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.33"/><line x1="40" y1="136" x2="58" y2="112" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.37"/><line x1="40" y1="136" x2="46" y2="154" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.42"/><line x1="104" y1="146" x2="148" y2="128" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.41"/><line x1="104" y1="146" x2="72" y2="172" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.39"/><line x1="104" y1="146" x2="124" y2="174" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.38"/><line x1="104" y1="146" x2="86" y2="114" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.49"/><line x1="148" y1="128" x2="124" y2="174" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.35"/><line x1="148" y1="128" x2="128" y2="108" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.43"/><line x1="148" y1="128" x2="176" y2="104" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.34"/><line x1="72" y1="172" x2="124" y2="174" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.33"/><line x1="72" y1="172" x2="46" y2="154" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.43"/><line x1="128" y1="108" x2="176" y2="104" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.40"/><line x1="128" y1="108" x2="126" y2="74" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.51"/><line x1="58" y1="112" x2="46" y2="154" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.48"/><line x1="58" y1="112" x2="86" y2="114" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.48"/><circle cx="100" cy="22" r="3.0" fill="var(--c2)" fill-opacity="0.53"/><circle cx="62" cy="34" r="3.6" fill="var(--c2)" fill-opacity="0.65"/><circle cx="36" cy="64" r="3.1" fill="var(--c2)" fill-opacity="0.56"/><circle cx="94" cy="58" r="4.6" fill="var(--c2)" fill-opacity="0.83"/><circle cx="150" cy="78" r="3.9" fill="var(--c2)" fill-opacity="0.71"/><circle cx="24" cy="104" r="3.0" fill="var(--c2)" fill-opacity="0.53"/><circle cx="70" cy="86" r="4.7" fill="var(--c2)" fill-opacity="0.86"/><circle cx="40" cy="136" r="3.3" fill="var(--c2)" fill-opacity="0.59"/><circle cx="104" cy="146" r="4.4" fill="var(--c2)" fill-opacity="0.80"/><circle cx="148" cy="128" r="3.8" fill="var(--c2)" fill-opacity="0.68"/><circle cx="72" cy="172" r="3.4" fill="var(--c2)" fill-opacity="0.62"/><circle cx="124" cy="174" r="3.3" fill="var(--c2)" fill-opacity="0.59"/><circle cx="128" cy="108" r="4.9" fill="var(--c2)" fill-opacity="0.89"/><circle cx="176" cy="104" r="3.1" fill="var(--c2)" fill-opacity="0.56"/><circle cx="58" cy="112" r="4.2" fill="var(--c2)" fill-opacity="0.77"/><line x1="46" y1="154" x2="164" y2="36" stroke="var(--c1)" stroke-width="7" stroke-linecap="round"/><polyline points="160.6,60.6 167,33 139.4,39.4" fill="none" stroke="var(--c1)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="154" r="8.5" fill="var(--c1)"/><circle cx="46" cy="154" r="3.6" fill="#8CB8E8"/><circle cx="86" cy="114" r="8.5" fill="var(--c1)"/><circle cx="86" cy="114" r="3.6" fill="#8CB8E8"/><circle cx="126" cy="74" r="8.5" fill="var(--c1)"/><circle cx="126" cy="74" r="3.6" fill="#8CB8E8"/></svg><path fill="var(--c1)" d="M295.5615234375 144.5015625V96.9341796875H303.38037109375V144.5015625ZM298.8330078125 125.052587890625V117.560888671875H322.55126953125V125.052587890625ZM298.8330078125 104.42587890625V96.9341796875H326.14990234375V104.42587890625Z M354.4430078125 144.99228515625Q349.3063291952055 144.99228515625 345.4704977602128 142.816748046875Q341.63466632522017 140.6412109375 339.51662027198506 136.68271484375Q337.39857421875 132.72421875 337.39857421875 127.45712890625V113.97861328125Q337.39857421875 108.67880859375 339.51662027198506 104.736669921875Q341.63466632522017 100.79453125 345.4704977602128 98.618994140625Q349.3063291952055 96.44345703125 354.4430078125 96.44345703125Q359.57968642979455 96.44345703125 363.4155178647872 98.618994140625Q367.25134929977986 100.79453125 369.36939535301497 104.736669921875Q371.48744140625 108.67880859375 371.48744140625 113.97861328125V127.45712890625Q371.48744140625 132.72421875 369.36939535301497 136.68271484375Q367.25134929977986 140.6412109375 363.4155178647872 142.816748046875Q359.57968642979455 144.99228515625 354.4430078125 144.99228515625ZM354.4362970753205 137.222509765625Q358.516005859375 137.222509765625 360.969619140625 134.60582096751142Q363.423232421875 131.98913216939786 363.423232421875 127.6861328125V113.749609375Q363.423232421875 109.41753569812309 360.9700253679895 106.81538405999905Q358.5168183141039 104.213232421875 354.4430078125 104.213232421875Q350.3863671875 104.213232421875 347.9245751953125 106.81538405999905Q345.462783203125 109.41753569812309 345.462783203125 113.749609375V127.6861328125Q345.462783203125 131.98913216939786 347.9245751953125 134.60582096751142Q350.3863671875 137.222509765625 354.4362970753205 137.222509765625Z M390.2278125 124.87265625V117.38095703125H406.61794921875Q409.120634765625 117.38095703125 410.6336962890625 115.597998046875Q412.1467578125 113.8150390625 412.163115234375 110.887060546875Q412.163115234375 107.95908203125 410.6500537109375 106.176123046875Q409.1369921875 104.3931640625 406.61794921875 104.3931640625H390.2278125V96.90146484375H406.846953125Q410.90359375 96.90146484375 413.9378955078125 98.6435302734375Q416.972197265625 100.385595703125 418.6488330078125 103.526220703125Q420.32546875 106.666845703125 420.32546875 110.887060546875Q420.32546875 115.09091796875 418.6324755859375 118.2397216796875Q416.939482421875 121.388525390625 413.9215380859375 123.1305908203125Q410.90359375 124.87265625 406.846953125 124.87265625ZM386.98904296875 144.5015625V96.90146484375H394.807890625V144.5015625ZM412.9319140625 144.5015625 401.71072265625 123.40048828125 409.82400390625 121.89560546875 422.32107421875 144.5015625Z M446.45939453125004 131.44833984375 455.88126953125004 96.9341796875H461.76994140625004L471.19181640625004 131.44833984375L478.45451171875004 96.9341796875H486.53507812500004L475.24845703125004 144.5015625H467.62589843750004L459.02189453125004 111.26328125L450.02531250000004 144.5015625H442.40275390625004L431.11613281250004 96.9341796875H439.19669921875004Z M493.53082031250005 144.5015625 511.39312500000005 96.9341796875H517.0855078125L534.9478125 144.5015625H526.523740234375L514.23931640625 109.07138671875L501.95489257812505 144.5015625ZM501.93853515625005 135.472265625V127.98056640625H526.965390625V135.472265625Z M550.0895507812501 124.87265625V117.38095703125H566.4796875000001Q568.9823730468751 117.38095703125 570.4954345703126 115.597998046875Q572.0084960937501 113.8150390625 572.0248535156251 110.887060546875Q572.0248535156251 107.95908203125 570.5117919921876 106.176123046875Q568.9987304687501 104.3931640625 566.4796875000001 104.3931640625H550.0895507812501V96.90146484375H566.7086914062501Q570.7653320312501 96.90146484375 573.7996337890626 98.6435302734375Q576.8339355468751 100.385595703125 578.5105712890626 103.526220703125Q580.1872070312501 106.666845703125 580.1872070312501 110.887060546875Q580.1872070312501 115.09091796875 578.4942138671876 118.2397216796875Q576.8012207031251 121.388525390625 573.7832763671876 123.1305908203125Q570.7653320312501 124.87265625 566.7086914062501 124.87265625ZM546.8507812500001 144.5015625V96.90146484375H554.6696289062501V144.5015625ZM572.7936523437501 144.5015625 561.5724609375001 123.40048828125 569.6857421875001 121.89560546875 582.1828125000001 144.5015625Z M600.3997460937501 144.5015625V137.00986328125H611.4900781250001Q616.3318750000001 137.00986328125 618.9899560546876 134.572607421875Q621.6480371093751 132.1353515625 621.6480371093751 127.71884765625V113.71689453125Q621.6480371093751 109.284033203125 618.9899560546876 106.8549560546875Q616.3318750000001 104.42587890625 611.4900781250001 104.42587890625H600.3997460937501V96.9341796875H611.2937890625001Q620.0940820312501 96.9341796875 624.9031640625001 101.399755859375Q629.7122460937501 105.86533203125 629.7122460937501 113.97861328125V127.45712890625Q629.7122460937501 132.69150390625 627.6021386718751 136.519140625Q625.4920312500001 140.34677734375 621.3781396484376 142.424169921875Q617.2642480468751 144.5015625 611.2610742187501 144.5015625ZM595.8850976562501 144.5015625V96.9341796875H603.7039453125001V144.5015625Z"/><path fill="var(--c2)" d="M297.26662109375 183.24248046875Q296.01822265625 183.24248046875 294.917041015625 183.00693359374998Q293.815859375 182.77138671875 292.856005859375 182.30029296875Q291.89615234375 181.82919921875 291.0599609375 181.12255859375L292.55568359375 179.28529296874999Q293.533203125 180.13326171875 294.7109375 180.55724609375Q295.888671875 180.98123046875 297.26662109375 180.98123046875Q299.12744140625 180.98123046875 300.1520703125 180.2863671875Q301.17669921875 179.59150390624998 301.17669921875 178.34310546875V178.331328125Q301.17669921875 177.35380859375 300.65849609375 176.83560546874997Q300.14029296875 176.31740234375 299.298212890625 176.06418945312498Q298.4561328125 175.8109765625 297.45505859375 175.64609375Q296.48931640625 175.4812109375 295.505908203125 175.25744140625Q294.5225 175.03367187499998 293.69808593749997 174.556689453125Q292.873671875 174.07970703125 292.37313476562497 173.18462890625Q291.87259765625 172.28955078125 291.87259765625 170.793828125V170.78205078125Q291.87259765625 168.39124999999999 293.4625390625 167.078076171875Q295.05248046875 165.76490234375 297.94970703125 165.76490234375Q299.32765625 165.76490234375 300.64671875 166.206552734375Q301.96578125 166.648203125 303.2141796875 167.55505859375L301.8480078125 169.46298828125Q300.87048828125 168.73279296875 299.898857421875 168.37947265625002Q298.9272265625 168.02615234375 297.94970703125 168.02615234375Q296.1948828125 168.02615234375 295.223251953125 168.72690429687498Q294.25162109375 169.42765624999998 294.25162109375 170.71138671875V170.7231640625Q294.25162109375 171.68890625 294.81693359375 172.19533203125002Q295.38224609375 172.7017578125 296.29499023437495 172.94319335937502Q297.207734375 173.18462890625 298.25591796875 173.39662109374999Q299.19810546875 173.58505859375 300.14029296875003 173.850048828125Q301.08248046875 174.1150390625 301.853896484375 174.61557617187498Q302.6253125 175.11611328125 303.090517578125 175.98763671875Q303.55572265625 176.85916015625 303.55572265625 178.26066406249998V178.28421875Q303.55572265625 180.65146484375 301.90689453125003 181.94697265625Q300.25806640625 183.24248046875 297.26662109375 183.24248046875Z M357.79911458333333 165.9415625 352.5817513020834 176.10541015625V183.0658203125H350.1791731770834V176.10541015625L344.96180989583337 165.9415625H347.63526692708336L351.3804622395834 173.6675L355.12565755208334 165.9415625Z M405.17631510416675 183.24248046875Q403.9279166666667 183.24248046875 402.8267350260417 183.00693359374998Q401.72555338541673 182.77138671875 400.7656998697917 182.30029296875Q399.8058463541667 181.82919921875 398.96965494791675 181.12255859375L400.46537760416675 179.28529296874999Q401.44289713541673 180.13326171875 402.62063151041673 180.55724609375Q403.79836588541673 180.98123046875 405.17631510416675 180.98123046875Q407.03713541666673 180.98123046875 408.0617643229167 180.2863671875Q409.08639322916673 179.59150390624998 409.08639322916673 178.34310546875V178.331328125Q409.08639322916673 177.35380859375 408.5681901041667 176.83560546874997Q408.0499869791667 176.31740234375 407.2079069010417 176.06418945312498Q406.36582682291674 175.8109765625 405.3647526041667 175.64609375Q404.3990104166667 175.4812109375 403.4156022135417 175.25744140625Q402.4321940104167 175.03367187499998 401.6077799479167 174.556689453125Q400.78336588541674 174.07970703125 400.2828287760417 173.18462890625Q399.7822916666667 172.28955078125 399.7822916666667 170.793828125V170.78205078125Q399.7822916666667 168.39124999999999 401.37223307291674 167.078076171875Q402.9621744791667 165.76490234375 405.85940104166673 165.76490234375Q407.23735026041675 165.76490234375 408.5564127604167 166.206552734375Q409.87547526041675 166.648203125 411.12387369791674 167.55505859375L409.7577018229167 169.46298828125Q408.78018229166673 168.73279296875 407.8085514322917 168.37947265625002Q406.8369205729167 168.02615234375 405.85940104166673 168.02615234375Q404.1045768229167 168.02615234375 403.1329459635417 168.72690429687498Q402.1613151041667 169.42765624999998 402.1613151041667 170.71138671875V170.7231640625Q402.1613151041667 171.68890625 402.7266276041667 172.19533203125002Q403.2919401041667 172.7017578125 404.2046842447917 172.94319335937502Q405.1174283854167 173.18462890625 406.1656119791667 173.39662109374999Q407.1077994791667 173.58505859375 408.04998697916676 173.850048828125Q408.99217447916675 174.1150390625 409.76359049479174 174.61557617187498Q410.53500651041674 175.11611328125 411.00021158854173 175.98763671875Q411.4654166666667 176.85916015625 411.4654166666667 178.26066406249998V178.28421875Q411.4654166666667 180.65146484375 409.81658854166676 181.94697265625Q408.16776041666674 183.24248046875 405.17631510416675 183.24248046875Z M457.8297656250001 183.0658203125V167.34306640625H460.2323437500001V183.0658203125ZM452.9892773437501 168.2263671875V165.9415625H465.0728320312501V168.2263671875Z M507.42110677083343 183.0658203125V165.9415625H509.8236848958334V183.0658203125ZM508.58706380208343 183.0658203125V180.78101562499998H518.4211458333334V183.0658203125ZM508.58706380208343 175.70498046875V173.42017578125H517.1256380208334V175.70498046875ZM508.58706380208343 168.2263671875V165.9415625H518.4211458333334V168.2263671875Z M569.5788736979168 177.2478125 574.6077994791668 165.9415625H576.8572721354168V183.0658203125H574.5135807291668V170.24029296875L574.6313541666668 170.99404296875L570.4150651041668 180.686796875H568.7426822916668L564.5263932291668 171.22958984375L564.6441666666668 170.24029296875V183.0658203125H562.3004752604169V165.9415625H564.5499479166668Z M626.7077148437502 183.24248046875Q625.4593164062502 183.24248046875 624.3581347656252 183.00693359374998Q623.2569531250001 182.77138671875 622.2970996093752 182.30029296875Q621.3372460937502 181.82919921875 620.5010546875002 181.12255859375L621.9967773437502 179.28529296874999Q622.9742968750002 180.13326171875 624.1520312500002 180.55724609375Q625.3297656250002 180.98123046875 626.7077148437502 180.98123046875Q628.5685351562502 180.98123046875 629.5931640625001 180.2863671875Q630.6177929687501 179.59150390624998 630.6177929687501 178.34310546875V178.331328125Q630.6177929687501 177.35380859375 630.0995898437502 176.83560546874997Q629.5813867187502 176.31740234375 628.7393066406252 176.06418945312498Q627.8972265625001 175.8109765625 626.8961523437501 175.64609375Q625.9304101562502 175.4812109375 624.9470019531252 175.25744140625Q623.9635937500002 175.03367187499998 623.1391796875002 174.556689453125Q622.3147656250002 174.07970703125 621.8142285156252 173.18462890625Q621.3136914062502 172.28955078125 621.3136914062502 170.793828125V170.78205078125Q621.3136914062502 168.39124999999999 622.9036328125002 167.078076171875Q624.4935742187502 165.76490234375 627.3908007812502 165.76490234375Q628.7687500000002 165.76490234375 630.0878125000002 166.206552734375Q631.4068750000001 166.648203125 632.6552734375001 167.55505859375L631.2891015625002 169.46298828125Q630.3115820312502 168.73279296875 629.3399511718751 168.37947265625002Q628.3683203125001 168.02615234375 627.3908007812502 168.02615234375Q625.6359765625002 168.02615234375 624.6643457031253 168.72690429687498Q623.6927148437502 169.42765624999998 623.6927148437502 170.71138671875V170.7231640625Q623.6927148437502 171.68890625 624.2580273437502 172.19533203125002Q624.8233398437502 172.7017578125 625.7360839843752 172.94319335937502Q626.6488281250001 173.18462890625 627.6970117187502 173.39662109374999Q628.6391992187502 173.58505859375 629.5813867187501 173.850048828125Q630.5235742187501 174.1150390625 631.2949902343751 174.61557617187498Q632.0664062500001 175.11611328125 632.5316113281251 175.98763671875Q632.9968164062502 176.85916015625 632.9968164062502 178.26066406249998V178.28421875Q632.9968164062502 180.65146484375 631.3479882812502 181.94697265625Q629.6991601562502 183.24248046875 626.7077148437502 183.24248046875Z"/></svg></a>
+   <nav aria-label="Principal">
+    <a href="#" data-go="2">Planta</a>
+    <a href="#servicos">Serviços</a>
+    <a href="#setores">Setores</a>
+    <a href="#diagnostico">Diagnóstico</a>
+    <a class="btn js-cta" href="#contato">Agendar <span class="arr">→</span></a>
+   </nav>
+  </header>
+
+  <div class="panel" data-a="-1" data-b="0.55">
+   <div class="kick">00 · Software sob medida</div>
+   <h1>Sua operação, <em>um passo à frente.</em></h1>
+   <p class="lead">Sistemas de gestão, integrações e IA em documentos, desenhados na lógica da sua empresa. <b>Não o contrário.</b></p>
+   <div class="row act"><a class="btn big js-cta" href="#contato">Agendar diagnóstico gratuito <span class="arr">→</span></a><span class="meta">45 min · online<br>sem compromisso</span></div>
+   <div class="hint"><span>Arraste a esfera</span><span>Role ou use as setas →</span></div>
+  </div>
+
+  <div class="panel" data-a="0.55" data-b="1.35">
+   <div class="kick">01 · Conectar</div>
+   <h2>Cada ponto é uma parte da sua <em>operação.</em></h2>
+   <p class="lead">Pedido, nota, estoque, banco, WhatsApp, planilha. Hoje cada um vive numa ilha, e alguém da equipe faz a ponte digitando. Passe o mouse nos pontos marcados.</p>
+  </div>
+
+  <div class="panel" data-a="1.35" data-b="2.25">
+   <div class="kick">02 · Desenhar</div>
+   <h2>Antes do código, <em>a planta.</em></h2>
+   <p class="lead">No diagnóstico a gente desenha como o pedido vira nota, onde ele trava e quanto isso custa por mês. O sistema nasce desse desenho, na lógica da sua empresa.</p>
+  </div>
+
+  <div class="panel" data-a="2.25" data-b="3.05">
+   <div class="kick">03 · Fluir</div>
+   <h2>O dado faz o caminho. <em>Não a equipe.</em></h2>
+   <p class="lead">O pedido baixa o estoque, a nota sai, o financeiro já sabe. A equipe confere a exceção, e o dono vê o número do dia sem precisar pedir.</p>
+  </div>
+
+  <div class="panel" data-a="3.05" data-b="9">
+   <div class="kick">04 · Entregar</div>
+   <h2>Em operação em semanas, <em>não meses.</em></h2>
+   <p class="lead">Comece pelo diagnóstico: 45 minutos, online e gratuito. Você sai sabendo onde a sua operação trava e o que resolver primeiro.</p>
+   <div class="row act"><a class="btn big js-cta" href="#contato">Agendar diagnóstico <span class="arr">→</span></a></div>
+  </div>
+
+  <div class="dock" role="navigation" aria-label="Etapas">
+   <button type="button" class="nb prev" aria-label="Etapa anterior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+   <div class="segs">
+    <div class="lab"><b id="dk-n">00</b> / 04 · <span id="dk-t">Esfera de operação</span></div>
+    <div class="bars">
+     <button type="button" data-go="0" aria-label="Etapa 00, esfera"><i></i></button><button type="button" data-go="1" aria-label="Etapa 01, conectar"><i></i></button><button type="button" data-go="2" aria-label="Etapa 02, planta"><i></i></button><button type="button" data-go="3" aria-label="Etapa 03, fluxo"><i></i></button><button type="button" data-go="4" aria-label="Etapa 04, marca"><i></i></button>
+    </div>
+   </div>
+   <button type="button" class="nb next nudge" aria-label="Próxima etapa"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+  </div>
+
+  <div class="hud" id="hud"></div>
+  <div class="tb" aria-hidden="true">
+   <div class="wide">Projeto<b>Forward Systems</b></div><div>Folha<b id="tb-f">00 / 04</b></div>
+   <div class="wide">Desenho<b id="tb-d">Esfera de operação</b></div><div>Rev.<b>0.1</b></div>
+  </div>
+  <div class="tip" id="tip"></div>
+ </div>
+</section>
+
+<section class="sec" id="servicos">
+ <div class="w">
+  <div class="sh rv"><div class="kick">05 · O que fazemos</div><h2>Três frentes <em>principais.</em></h2>
+   <p class="lead">Cada uma resolve uma dor diferente. O diagnóstico mostra qual devolve mais, mais cedo.</p></div>
+  <div class="cards rv">
+   <article class="card"><div class="ch code"><span>F-01</span><span>Sistema de gestão</span></div><h3>ERP sob medida</h3>
+    <p>O sistema da empresa, com a sua lógica: do pedido ao caixa, num lugar só.</p>
+    <ul><li>Login multiempresa, usuários e permissões</li><li>Pedidos e vendas, compras, comissões</li><li>Estoque com lote e validade</li><li>Financeiro e painel</li><li>As planilhas viram sistema, com o histórico junto</li></ul>
+    <dl><dt>Prazo</dt><dd>4 a 8 semanas</dd></dl></article>
+   <article class="card"><div class="ch code"><span>F-02</span><span>Para quem já tem ERP</span></div><h3>Integração e automação</h3>
+    <p>Liga o que você já usa (ERP, planilhas, e-mail, WhatsApp, banco) e tira a digitação do meio.</p>
+    <ul><li>Pedido que vira lançamento sozinho</li><li>Contas a pagar organizadas</li><li>Conciliação bancária</li></ul>
+    <dl><dt>Prazo</dt><dd>1 a 3 semanas</dd></dl></article>
+   <article class="card"><div class="ch code"><span>F-03</span><span>IA que você entende</span></div><h3>IA em documentos</h3>
+    <p>Lê notas fiscais, pedidos em PDF ou foto, extratos e boletos; extrai, classifica e lança no sistema.</p>
+    <ul><li>A equipe confere a exceção</li><li>Funciona com o seu sistema atual</li><li>Consumo de IA à parte, sem surpresa</li></ul>
+    <dl><dt>Prazo</dt><dd>2 a 4 semanas</dd></dl></article>
+  </div>
+  <p class="note rv">O investimento sai do diagnóstico: primeiro a gente calcula quanto o problema custa hoje, depois apresenta três opções em uma página.</p>
+  <h3 class="sub rv">Também fazemos</h3>
+  <p class="lead rv">Escolha pelo que trava hoje. Tudo começa pelo mesmo diagnóstico, e o que fizermos se liga ao sistema que você já usa sempre que isso for possível.</p>
+  <div class="menu rv">
+   <div class="grp"><span class="code">G-01</span><h4>Vendas e clientes</h4><p>Orçamento que some no WhatsApp e cliente que não volta.</p>
+    <ul><li>CRM sob medida</li><li>Funil comercial</li><li>Proposta automática</li><li>Portal do cliente</li><li>Pós-venda e acompanhamento do cliente</li></ul></div>
+   <div class="grp"><span class="code">G-02</span><h4>Financeiro</h4><p>Caixa que só fecha no fim do mês e cobrança feita na mão.</p>
+    <ul><li>Contas a pagar e receber</li><li>Cobrança automática</li><li>Fluxo de caixa</li><li>Conciliação planilha × banco</li></ul></div>
+   <div class="grp"><span class="code">G-03</span><h4>Operação</h4><p>Ninguém sabe o estoque real nem onde está cada pedido.</p>
+    <ul><li>Controle de estoque</li><li>Pedidos e entregas</li><li>Ordem de serviço</li><li>Agenda de equipes</li><li>Painel do dono</li></ul></div>
+   <div class="grp"><span class="code">G-04</span><h4>Documentos com IA</h4><p>Gente digitando o que já está escrito num PDF.</p>
+    <ul><li>Leitura de notas e contratos</li><li>Resumo de reuniões</li><li>Busca nos documentos da empresa</li><li>Relatórios automáticos</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec alt" id="setores">
+ <div class="w">
+  <div class="sh rv"><div class="kick">06 · Setores</div><h2>Na lógica do <em>seu setor.</em></h2>
+   <p class="lead">Cada operação tem a sua lógica. Exemplos do que dá para construir sob medida em cada setor:</p></div>
+  <div class="set rv">
+   <div><span class="code">SE-01</span><b>Distribuidoras e comércio</b><span>Pedidos, estoque, separação, entrega e cobrança num lugar só.</span></div>
+   <div><span class="code">SE-02</span><b>Escolas e cursos</b><span>Matrícula, mensalidade, presença e comunicação com pais e alunos, sem planilha solta.</span></div>
+   <div><span class="code">SE-03</span><b>Consultorias e escritórios</b><span>Clientes, tarefas, documentos e relatórios com a cara da sua operação.</span></div>
+   <div><span class="code">SE-04</span><b>Imobiliárias</b><span>Leads, visitas, propostas e contratos num lugar só, para não perder quem chegou pelo WhatsApp.</span></div>
+   <div><span class="code">SE-05</span><b>Oficinas e assistências</b><span>Ordem de serviço, peças, garantia e aviso automático ao cliente.</span></div>
+   <div><span class="code">SE-06</span><b>Lojas e e-commerce</b><span>Pedidos, estoque, atendimento e pós-venda no mesmo sistema.</span></div>
+  </div>
+  <p class="lead rv" style="margin-top:28px;max-width:none">Não achou o seu? <a class="js-cta" href="#contato" style="color:var(--hot)">Conte como funciona a sua operação&nbsp;→</a></p>
+ </div>
+</section>
+
+<section class="sec" id="diagnostico">
+ <div class="w">
+  <div class="sh rv"><div class="kick">07 · Diagnóstico</div><h2>Como funciona <em>o diagnóstico.</em></h2>
+   <p class="lead">Uma conversa de 45 minutos, online e gratuita. Nada de demonstração genérica: a gente olha a sua operação.</p></div>
+  <ol class="steps rv">
+   <li><h3 id="p1t">Você chama a gente</h3><p id="p1x">Manda uma mensagem e combinamos o horário. Não precisa preparar nada.</p></li>
+   <li><h3>A gente segue um pedido</h3><p>Do momento em que chega até virar nota e dinheiro no caixa: onde trava, quem refaz, quanto tempo vai.</p></li>
+   <li><h3>Calculamos o custo</h3><p>Horas perdidas, erros e atrasos viram um número em reais por mês.</p></li>
+   <li><h3>Você recebe a proposta</h3><p>Uma página, três opções, prazo e preço. Se não fizer sentido, a gente diz.</p></li>
+  </ol>
+  <p class="note rv">Quer ir mais fundo? O diagnóstico aprofundado (2 a 4 horas, mapa do processo e plano) é pago, e o valor é abatido do projeto se você seguir.</p>
+ </div>
+</section>
+
+<section class="sec alt" id="principios">
+ <div class="w prin">
+  <div class="rv"><div class="kick">08 · Princípios</div><h2>O sistema se adapta à empresa, <em>não o contrário.</em></h2>
+   <p class="lead">A tela, os campos e o fluxo são os da sua empresa. Antes de construir qualquer coisa, a gente acompanha um pedido de verdade, do começo ao fim.</p></div>
+  <ul class="rv">
+   <li><span class="code">P-01</span><b>Evolui com você</b><span>Entra em operação em semanas. Depois, o dia a dia mostra o que pode ficar melhor, e o sistema acompanha.</span></li>
+   <li><span class="code">P-02</span><b>Seus dados são seus</b><span>Isolados por empresa, exportáveis a qualquer momento e tratados conforme a LGPD.</span></li>
+   <li><span class="code">P-03</span><b>A verdade, cedo</b><span>O que não gera valor para o seu negócio, a gente não vende.</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="sec" id="planos">
+ <div class="w">
+  <div class="sh rv"><div class="kick">09 · Depois da entrega</div><h2>O sistema <em>não fica sozinho.</em></h2>
+   <p class="lead">A mensalidade cobre hospedagem, backup, correções e melhorias. É ela que faz o sistema ficar melhor a cada mês, no ritmo da empresa.</p></div>
+  <div class="plans rv">
+   <div><span class="code">M-01</span><h3>Essencial</h3><p>Hospedagem, backup diário, correções e ajustes, com resposta em 2 dias úteis.</p></div>
+   <div><span class="code">M-02</span><h3>Operação</h3><p>Tudo do Essencial, mais monitoramento, melhorias todo mês, relatório de uso e resposta em 1 dia útil.</p></div>
+   <div><span class="code">M-03</span><h3>Parceiro</h3><p>Tudo do Operação, com mais espaço para evoluir, reunião mensal sobre o painel e prioridade.</p></div>
+  </div>
+  <p class="note rv">O consumo de IA e de mensagens do WhatsApp é repassado à parte.</p>
+ </div>
+</section>
+
+<section class="sec alt" id="perguntas">
+ <div class="w">
+  <div class="sh rv"><div class="kick">10 · Perguntas</div><h2>Perguntas que <em>todo dono faz.</em></h2></div>
+  <div class="faq rv">
+   <details><summary>Eu já tenho um ERP. Preciso trocar?</summary><p>Não necessariamente. Muitas vezes o melhor começo é a Integração e Automação: ligar o que você já tem e tirar a digitação do meio. O diagnóstico mostra qual caminho custa menos.</p></details>
+   <details><summary>Quanto custa?</summary><p>Depende do que a sua operação precisa, então o valor sai do diagnóstico, que é gratuito. Antes de falar em preço, a gente calcula quanto o problema custa hoje por mês. A proposta vem com três opções, prazo e valor fechado; se a conta não compensar, a gente diz.</p></details>
+   <details><summary>Por que semanas, e não meses?</summary><p>Porque a gente estuda a sua operação antes de construir, e você acompanha de perto: toda semana tem demonstração, e a decisão sai na hora. Sem meses de espera para descobrir que não era aquilo.</p></details>
+   <details><summary>E se eu quiser parar a mensalidade?</summary><p>Seus dados são exportáveis a qualquer momento. As condições de saída ficam escritas no contrato antes de começar.</p></details>
+   <details><summary>Onde vocês atendem?</summary><p>Online, para todo o Brasil. O diagnóstico, as demonstrações semanais e o suporte são remotos.</p></details>
+   <details><summary>Como a IA trata os meus documentos?</summary><p>Os documentos são processados para extrair os dados e lançar no seu sistema, dentro do ambiente do cliente. O uso de dados é descrito no contrato, conforme a LGPD.</p></details>
+  </div>
+ </div>
+</section>
+
+<section class="sec close" id="contato">
+ <div class="w rv">
+  <div class="kick">11 · Começar</div>
+  <h2>Comece pelo <em>diagnóstico.</em></h2>
+  <p class="lead">45 minutos, sem custo. Você sai com um retrato da operação e o custo do que trava, mesmo que não contrate.</p>
+  <div class="chan" id="chan"></div>
+  <p class="mail" id="mail"></p>
+ </div>
+</section>
+
+<footer>
+ <div class="w">
+  <svg class="logo" viewBox="30 30 614 220" role="img" aria-label="Forward Systems" xmlns="http://www.w3.org/2000/svg"><svg x="40.0" y="40.0" width="200.0" height="200.0" viewBox="0 0 200 200"><defs><linearGradient id="f-rga4" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--c1)"/><stop offset="1" stop-color="var(--c2)"/></linearGradient></defs><path d="M182.8,64.8 A90,90 0 1 1 135.2,17.2" fill="none" stroke="url(#f-rga4)" stroke-width="6" stroke-linecap="round"/><line x1="100" y1="22" x2="62" y2="34" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.32"/><line x1="100" y1="22" x2="94" y2="58" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.37"/><line x1="100" y1="22" x2="126" y2="74" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.41"/><line x1="62" y1="34" x2="36" y2="64" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.33"/><line x1="62" y1="34" x2="94" y2="58" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.41"/><line x1="36" y1="64" x2="24" y2="104" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.29"/><line x1="36" y1="64" x2="70" y2="86" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.39"/><line x1="94" y1="58" x2="70" y2="86" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.47"/><line x1="94" y1="58" x2="126" y2="74" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.49"/><line x1="150" y1="78" x2="128" y2="108" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.44"/><line x1="150" y1="78" x2="176" y2="104" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.35"/><line x1="150" y1="78" x2="126" y2="74" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.46"/><line x1="24" y1="104" x2="40" y2="136" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.30"/><line x1="24" y1="104" x2="58" y2="112" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.35"/><line x1="70" y1="86" x2="58" y2="112" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.45"/><line x1="70" y1="86" x2="86" y2="114" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.50"/><line x1="40" y1="136" x2="72" y2="172" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.33"/><line x1="40" y1="136" x2="58" y2="112" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.37"/><line x1="40" y1="136" x2="46" y2="154" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.42"/><line x1="104" y1="146" x2="148" y2="128" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.41"/><line x1="104" y1="146" x2="72" y2="172" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.39"/><line x1="104" y1="146" x2="124" y2="174" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.38"/><line x1="104" y1="146" x2="86" y2="114" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.49"/><line x1="148" y1="128" x2="124" y2="174" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.35"/><line x1="148" y1="128" x2="128" y2="108" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.43"/><line x1="148" y1="128" x2="176" y2="104" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.34"/><line x1="72" y1="172" x2="124" y2="174" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.33"/><line x1="72" y1="172" x2="46" y2="154" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.43"/><line x1="128" y1="108" x2="176" y2="104" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.40"/><line x1="128" y1="108" x2="126" y2="74" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.51"/><line x1="58" y1="112" x2="46" y2="154" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.48"/><line x1="58" y1="112" x2="86" y2="114" stroke="var(--c2)" stroke-width="1.1" stroke-opacity="0.48"/><circle cx="100" cy="22" r="3.0" fill="var(--c2)" fill-opacity="0.53"/><circle cx="62" cy="34" r="3.6" fill="var(--c2)" fill-opacity="0.65"/><circle cx="36" cy="64" r="3.1" fill="var(--c2)" fill-opacity="0.56"/><circle cx="94" cy="58" r="4.6" fill="var(--c2)" fill-opacity="0.83"/><circle cx="150" cy="78" r="3.9" fill="var(--c2)" fill-opacity="0.71"/><circle cx="24" cy="104" r="3.0" fill="var(--c2)" fill-opacity="0.53"/><circle cx="70" cy="86" r="4.7" fill="var(--c2)" fill-opacity="0.86"/><circle cx="40" cy="136" r="3.3" fill="var(--c2)" fill-opacity="0.59"/><circle cx="104" cy="146" r="4.4" fill="var(--c2)" fill-opacity="0.80"/><circle cx="148" cy="128" r="3.8" fill="var(--c2)" fill-opacity="0.68"/><circle cx="72" cy="172" r="3.4" fill="var(--c2)" fill-opacity="0.62"/><circle cx="124" cy="174" r="3.3" fill="var(--c2)" fill-opacity="0.59"/><circle cx="128" cy="108" r="4.9" fill="var(--c2)" fill-opacity="0.89"/><circle cx="176" cy="104" r="3.1" fill="var(--c2)" fill-opacity="0.56"/><circle cx="58" cy="112" r="4.2" fill="var(--c2)" fill-opacity="0.77"/><line x1="46" y1="154" x2="164" y2="36" stroke="var(--c1)" stroke-width="7" stroke-linecap="round"/><polyline points="160.6,60.6 167,33 139.4,39.4" fill="none" stroke="var(--c1)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="154" r="8.5" fill="var(--c1)"/><circle cx="46" cy="154" r="3.6" fill="#8CB8E8"/><circle cx="86" cy="114" r="8.5" fill="var(--c1)"/><circle cx="86" cy="114" r="3.6" fill="#8CB8E8"/><circle cx="126" cy="74" r="8.5" fill="var(--c1)"/><circle cx="126" cy="74" r="3.6" fill="#8CB8E8"/></svg><path fill="var(--c1)" d="M295.5615234375 144.5015625V96.9341796875H303.38037109375V144.5015625ZM298.8330078125 125.052587890625V117.560888671875H322.55126953125V125.052587890625ZM298.8330078125 104.42587890625V96.9341796875H326.14990234375V104.42587890625Z M354.4430078125 144.99228515625Q349.3063291952055 144.99228515625 345.4704977602128 142.816748046875Q341.63466632522017 140.6412109375 339.51662027198506 136.68271484375Q337.39857421875 132.72421875 337.39857421875 127.45712890625V113.97861328125Q337.39857421875 108.67880859375 339.51662027198506 104.736669921875Q341.63466632522017 100.79453125 345.4704977602128 98.618994140625Q349.3063291952055 96.44345703125 354.4430078125 96.44345703125Q359.57968642979455 96.44345703125 363.4155178647872 98.618994140625Q367.25134929977986 100.79453125 369.36939535301497 104.736669921875Q371.48744140625 108.67880859375 371.48744140625 113.97861328125V127.45712890625Q371.48744140625 132.72421875 369.36939535301497 136.68271484375Q367.25134929977986 140.6412109375 363.4155178647872 142.816748046875Q359.57968642979455 144.99228515625 354.4430078125 144.99228515625ZM354.4362970753205 137.222509765625Q358.516005859375 137.222509765625 360.969619140625 134.60582096751142Q363.423232421875 131.98913216939786 363.423232421875 127.6861328125V113.749609375Q363.423232421875 109.41753569812309 360.9700253679895 106.81538405999905Q358.5168183141039 104.213232421875 354.4430078125 104.213232421875Q350.3863671875 104.213232421875 347.9245751953125 106.81538405999905Q345.462783203125 109.41753569812309 345.462783203125 113.749609375V127.6861328125Q345.462783203125 131.98913216939786 347.9245751953125 134.60582096751142Q350.3863671875 137.222509765625 354.4362970753205 137.222509765625Z M390.2278125 124.87265625V117.38095703125H406.61794921875Q409.120634765625 117.38095703125 410.6336962890625 115.597998046875Q412.1467578125 113.8150390625 412.163115234375 110.887060546875Q412.163115234375 107.95908203125 410.6500537109375 106.176123046875Q409.1369921875 104.3931640625 406.61794921875 104.3931640625H390.2278125V96.90146484375H406.846953125Q410.90359375 96.90146484375 413.9378955078125 98.6435302734375Q416.972197265625 100.385595703125 418.6488330078125 103.526220703125Q420.32546875 106.666845703125 420.32546875 110.887060546875Q420.32546875 115.09091796875 418.6324755859375 118.2397216796875Q416.939482421875 121.388525390625 413.9215380859375 123.1305908203125Q410.90359375 124.87265625 406.846953125 124.87265625ZM386.98904296875 144.5015625V96.90146484375H394.807890625V144.5015625ZM412.9319140625 144.5015625 401.71072265625 123.40048828125 409.82400390625 121.89560546875 422.32107421875 144.5015625Z M446.45939453125004 131.44833984375 455.88126953125004 96.9341796875H461.76994140625004L471.19181640625004 131.44833984375L478.45451171875004 96.9341796875H486.53507812500004L475.24845703125004 144.5015625H467.62589843750004L459.02189453125004 111.26328125L450.02531250000004 144.5015625H442.40275390625004L431.11613281250004 96.9341796875H439.19669921875004Z M493.53082031250005 144.5015625 511.39312500000005 96.9341796875H517.0855078125L534.9478125 144.5015625H526.523740234375L514.23931640625 109.07138671875L501.95489257812505 144.5015625ZM501.93853515625005 135.472265625V127.98056640625H526.965390625V135.472265625Z M550.0895507812501 124.87265625V117.38095703125H566.4796875000001Q568.9823730468751 117.38095703125 570.4954345703126 115.597998046875Q572.0084960937501 113.8150390625 572.0248535156251 110.887060546875Q572.0248535156251 107.95908203125 570.5117919921876 106.176123046875Q568.9987304687501 104.3931640625 566.4796875000001 104.3931640625H550.0895507812501V96.90146484375H566.7086914062501Q570.7653320312501 96.90146484375 573.7996337890626 98.6435302734375Q576.8339355468751 100.385595703125 578.5105712890626 103.526220703125Q580.1872070312501 106.666845703125 580.1872070312501 110.887060546875Q580.1872070312501 115.09091796875 578.4942138671876 118.2397216796875Q576.8012207031251 121.388525390625 573.7832763671876 123.1305908203125Q570.7653320312501 124.87265625 566.7086914062501 124.87265625ZM546.8507812500001 144.5015625V96.90146484375H554.6696289062501V144.5015625ZM572.7936523437501 144.5015625 561.5724609375001 123.40048828125 569.6857421875001 121.89560546875 582.1828125000001 144.5015625Z M600.3997460937501 144.5015625V137.00986328125H611.4900781250001Q616.3318750000001 137.00986328125 618.9899560546876 134.572607421875Q621.6480371093751 132.1353515625 621.6480371093751 127.71884765625V113.71689453125Q621.6480371093751 109.284033203125 618.9899560546876 106.8549560546875Q616.3318750000001 104.42587890625 611.4900781250001 104.42587890625H600.3997460937501V96.9341796875H611.2937890625001Q620.0940820312501 96.9341796875 624.9031640625001 101.399755859375Q629.7122460937501 105.86533203125 629.7122460937501 113.97861328125V127.45712890625Q629.7122460937501 132.69150390625 627.6021386718751 136.519140625Q625.4920312500001 140.34677734375 621.3781396484376 142.424169921875Q617.2642480468751 144.5015625 611.2610742187501 144.5015625ZM595.8850976562501 144.5015625V96.9341796875H603.7039453125001V144.5015625Z"/><path fill="var(--c2)" d="M297.26662109375 183.24248046875Q296.01822265625 183.24248046875 294.917041015625 183.00693359374998Q293.815859375 182.77138671875 292.856005859375 182.30029296875Q291.89615234375 181.82919921875 291.0599609375 181.12255859375L292.55568359375 179.28529296874999Q293.533203125 180.13326171875 294.7109375 180.55724609375Q295.888671875 180.98123046875 297.26662109375 180.98123046875Q299.12744140625 180.98123046875 300.1520703125 180.2863671875Q301.17669921875 179.59150390624998 301.17669921875 178.34310546875V178.331328125Q301.17669921875 177.35380859375 300.65849609375 176.83560546874997Q300.14029296875 176.31740234375 299.298212890625 176.06418945312498Q298.4561328125 175.8109765625 297.45505859375 175.64609375Q296.48931640625 175.4812109375 295.505908203125 175.25744140625Q294.5225 175.03367187499998 293.69808593749997 174.556689453125Q292.873671875 174.07970703125 292.37313476562497 173.18462890625Q291.87259765625 172.28955078125 291.87259765625 170.793828125V170.78205078125Q291.87259765625 168.39124999999999 293.4625390625 167.078076171875Q295.05248046875 165.76490234375 297.94970703125 165.76490234375Q299.32765625 165.76490234375 300.64671875 166.206552734375Q301.96578125 166.648203125 303.2141796875 167.55505859375L301.8480078125 169.46298828125Q300.87048828125 168.73279296875 299.898857421875 168.37947265625002Q298.9272265625 168.02615234375 297.94970703125 168.02615234375Q296.1948828125 168.02615234375 295.223251953125 168.72690429687498Q294.25162109375 169.42765624999998 294.25162109375 170.71138671875V170.7231640625Q294.25162109375 171.68890625 294.81693359375 172.19533203125002Q295.38224609375 172.7017578125 296.29499023437495 172.94319335937502Q297.207734375 173.18462890625 298.25591796875 173.39662109374999Q299.19810546875 173.58505859375 300.14029296875003 173.850048828125Q301.08248046875 174.1150390625 301.853896484375 174.61557617187498Q302.6253125 175.11611328125 303.090517578125 175.98763671875Q303.55572265625 176.85916015625 303.55572265625 178.26066406249998V178.28421875Q303.55572265625 180.65146484375 301.90689453125003 181.94697265625Q300.25806640625 183.24248046875 297.26662109375 183.24248046875Z M357.79911458333333 165.9415625 352.5817513020834 176.10541015625V183.0658203125H350.1791731770834V176.10541015625L344.96180989583337 165.9415625H347.63526692708336L351.3804622395834 173.6675L355.12565755208334 165.9415625Z M405.17631510416675 183.24248046875Q403.9279166666667 183.24248046875 402.8267350260417 183.00693359374998Q401.72555338541673 182.77138671875 400.7656998697917 182.30029296875Q399.8058463541667 181.82919921875 398.96965494791675 181.12255859375L400.46537760416675 179.28529296874999Q401.44289713541673 180.13326171875 402.62063151041673 180.55724609375Q403.79836588541673 180.98123046875 405.17631510416675 180.98123046875Q407.03713541666673 180.98123046875 408.0617643229167 180.2863671875Q409.08639322916673 179.59150390624998 409.08639322916673 178.34310546875V178.331328125Q409.08639322916673 177.35380859375 408.5681901041667 176.83560546874997Q408.0499869791667 176.31740234375 407.2079069010417 176.06418945312498Q406.36582682291674 175.8109765625 405.3647526041667 175.64609375Q404.3990104166667 175.4812109375 403.4156022135417 175.25744140625Q402.4321940104167 175.03367187499998 401.6077799479167 174.556689453125Q400.78336588541674 174.07970703125 400.2828287760417 173.18462890625Q399.7822916666667 172.28955078125 399.7822916666667 170.793828125V170.78205078125Q399.7822916666667 168.39124999999999 401.37223307291674 167.078076171875Q402.9621744791667 165.76490234375 405.85940104166673 165.76490234375Q407.23735026041675 165.76490234375 408.5564127604167 166.206552734375Q409.87547526041675 166.648203125 411.12387369791674 167.55505859375L409.7577018229167 169.46298828125Q408.78018229166673 168.73279296875 407.8085514322917 168.37947265625002Q406.8369205729167 168.02615234375 405.85940104166673 168.02615234375Q404.1045768229167 168.02615234375 403.1329459635417 168.72690429687498Q402.1613151041667 169.42765624999998 402.1613151041667 170.71138671875V170.7231640625Q402.1613151041667 171.68890625 402.7266276041667 172.19533203125002Q403.2919401041667 172.7017578125 404.2046842447917 172.94319335937502Q405.1174283854167 173.18462890625 406.1656119791667 173.39662109374999Q407.1077994791667 173.58505859375 408.04998697916676 173.850048828125Q408.99217447916675 174.1150390625 409.76359049479174 174.61557617187498Q410.53500651041674 175.11611328125 411.00021158854173 175.98763671875Q411.4654166666667 176.85916015625 411.4654166666667 178.26066406249998V178.28421875Q411.4654166666667 180.65146484375 409.81658854166676 181.94697265625Q408.16776041666674 183.24248046875 405.17631510416675 183.24248046875Z M457.8297656250001 183.0658203125V167.34306640625H460.2323437500001V183.0658203125ZM452.9892773437501 168.2263671875V165.9415625H465.0728320312501V168.2263671875Z M507.42110677083343 183.0658203125V165.9415625H509.8236848958334V183.0658203125ZM508.58706380208343 183.0658203125V180.78101562499998H518.4211458333334V183.0658203125ZM508.58706380208343 175.70498046875V173.42017578125H517.1256380208334V175.70498046875ZM508.58706380208343 168.2263671875V165.9415625H518.4211458333334V168.2263671875Z M569.5788736979168 177.2478125 574.6077994791668 165.9415625H576.8572721354168V183.0658203125H574.5135807291668V170.24029296875L574.6313541666668 170.99404296875L570.4150651041668 180.686796875H568.7426822916668L564.5263932291668 171.22958984375L564.6441666666668 170.24029296875V183.0658203125H562.3004752604169V165.9415625H564.5499479166668Z M626.7077148437502 183.24248046875Q625.4593164062502 183.24248046875 624.3581347656252 183.00693359374998Q623.2569531250001 182.77138671875 622.2970996093752 182.30029296875Q621.3372460937502 181.82919921875 620.5010546875002 181.12255859375L621.9967773437502 179.28529296874999Q622.9742968750002 180.13326171875 624.1520312500002 180.55724609375Q625.3297656250002 180.98123046875 626.7077148437502 180.98123046875Q628.5685351562502 180.98123046875 629.5931640625001 180.2863671875Q630.6177929687501 179.59150390624998 630.6177929687501 178.34310546875V178.331328125Q630.6177929687501 177.35380859375 630.0995898437502 176.83560546874997Q629.5813867187502 176.31740234375 628.7393066406252 176.06418945312498Q627.8972265625001 175.8109765625 626.8961523437501 175.64609375Q625.9304101562502 175.4812109375 624.9470019531252 175.25744140625Q623.9635937500002 175.03367187499998 623.1391796875002 174.556689453125Q622.3147656250002 174.07970703125 621.8142285156252 173.18462890625Q621.3136914062502 172.28955078125 621.3136914062502 170.793828125V170.78205078125Q621.3136914062502 168.39124999999999 622.9036328125002 167.078076171875Q624.4935742187502 165.76490234375 627.3908007812502 165.76490234375Q628.7687500000002 165.76490234375 630.0878125000002 166.206552734375Q631.4068750000001 166.648203125 632.6552734375001 167.55505859375L631.2891015625002 169.46298828125Q630.3115820312502 168.73279296875 629.3399511718751 168.37947265625002Q628.3683203125001 168.02615234375 627.3908007812502 168.02615234375Q625.6359765625002 168.02615234375 624.6643457031253 168.72690429687498Q623.6927148437502 169.42765624999998 623.6927148437502 170.71138671875V170.7231640625Q623.6927148437502 171.68890625 624.2580273437502 172.19533203125002Q624.8233398437502 172.7017578125 625.7360839843752 172.94319335937502Q626.6488281250001 173.18462890625 627.6970117187502 173.39662109374999Q628.6391992187502 173.58505859375 629.5813867187501 173.850048828125Q630.5235742187501 174.1150390625 631.2949902343751 174.61557617187498Q632.0664062500001 175.11611328125 632.5316113281251 175.98763671875Q632.9968164062502 176.85916015625 632.9968164062502 178.26066406249998V178.28421875Q632.9968164062502 180.65146484375 631.3479882812502 181.94697265625Q629.6991601562502 183.24248046875 626.7077148437502 183.24248046875Z"/></svg>
+  <p>Software sob medida · atendimento online em todo o Brasil.<br>Este site não usa cookies nem formulários. As fontes são carregadas do Google Fonts, e o site fica hospedado na Cloudflare; ambos recebem o endereço IP de quem acessa. Se você falar com a gente pelo <span id="canais">Instagram</span>, o seu contato é usado só para responder. <span id="legal"></span></p>
+  <nav aria-label="Redes"><a href="https://www.instagram.com/forwardsystems.br/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/company/forward-systems-br/" target="_blank" rel="noopener">LinkedIn</a></nav>
+ </div>
+</footer>
+
+<script>
+{
+/* CONTATO — preencher e publicar de novo. Vazio = o canal não aparece. Sem agenda, o "Agendar" abre o melhor canal que houver. */
+const CONFIG={
+ agenda:"",          // página de agendamento (ex.: Google Agenda), quando existir
+ whatsapp:"",        // só números, com DDI e DDD: 55 61 9xxxx-xxxx → "55619xxxxxxxx"
+ email:"",           // o Gmail da empresa
+ instagram:"forwardsystems.br",
+ cnpj:""             // depois de abrir a empresa
+};
+const msg=encodeURIComponent("Olá! Vi o site da Forward Systems e quero agendar o diagnóstico.");
+const CH=[];
+if(CONFIG.agenda)CH.push({k:"agenda",t:"Escolher um horário",u:CONFIG.agenda});
+if(CONFIG.whatsapp)CH.push({k:"whats",t:"Falar no WhatsApp",u:"https://wa.me/"+CONFIG.whatsapp+"?text="+msg});
+if(CONFIG.instagram)CH.push({k:"insta",t:"Chamar no Instagram",u:"https://ig.me/m/"+CONFIG.instagram});
+const chan=document.getElementById("chan");
+CH.forEach((c,i)=>{const a=document.createElement("a");a.className="btn big"+(i?" ghost":"");a.href=c.u;a.target="_blank";a.rel="noopener";a.innerHTML=c.t+' <span class="arr">→</span>';chan.append(a)});
+if(CONFIG.email){const m=document.getElementById("mail"),a=document.createElement("a");a.href="mailto:"+CONFIG.email;a.textContent=CONFIG.email;m.append("Ou escreva para ",a,".")}
+if(CH.length)document.querySelectorAll(".js-cta").forEach(a=>{a.href=CH[0].u;a.target="_blank";a.rel="noopener"});
+const nomes=[CONFIG.whatsapp&&"WhatsApp",CONFIG.instagram&&"Instagram",CONFIG.email&&"e-mail"].filter(Boolean);
+document.getElementById("canais").textContent=nomes.length>1?nomes.slice(0,-1).join(", ")+" ou "+nomes.at(-1):nomes[0]||"";
+if(CONFIG.agenda){document.getElementById("p1t").textContent="Você agenda";document.getElementById("p1x").textContent="Escolhe um horário. Não precisa preparar nada."}
+if(CONFIG.cnpj)document.getElementById("legal").textContent="CNPJ "+CONFIG.cnpj+".";
+/* seções entram uma vez, por tempo */
+const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -12% 0px"}):null;
+document.querySelectorAll(".rv").forEach(el=>io?io.observe(el):el.classList.add("in"));
+}
+</script>
+
+<script>
+(()=>{"use strict";
+const NET=[[100.0, 22.0, 62.0, 34.0], [100.0, 22.0, 94.0, 58.0], [100.0, 22.0, 126.0, 74.0], [62.0, 34.0, 36.0, 64.0], [62.0, 34.0, 94.0, 58.0], [36.0, 64.0, 24.0, 104.0], [36.0, 64.0, 70.0, 86.0], [94.0, 58.0, 70.0, 86.0], [94.0, 58.0, 126.0, 74.0], [150.0, 78.0, 128.0, 108.0], [150.0, 78.0, 176.0, 104.0], [150.0, 78.0, 126.0, 74.0], [24.0, 104.0, 40.0, 136.0], [24.0, 104.0, 58.0, 112.0], [70.0, 86.0, 58.0, 112.0], [70.0, 86.0, 86.0, 114.0], [40.0, 136.0, 72.0, 172.0], [40.0, 136.0, 58.0, 112.0], [40.0, 136.0, 46.0, 154.0], [104.0, 146.0, 148.0, 128.0], [104.0, 146.0, 72.0, 172.0], [104.0, 146.0, 124.0, 174.0], [104.0, 146.0, 86.0, 114.0], [148.0, 128.0, 124.0, 174.0], [148.0, 128.0, 128.0, 108.0], [148.0, 128.0, 176.0, 104.0], [72.0, 172.0, 124.0, 174.0], [72.0, 172.0, 46.0, 154.0], [128.0, 108.0, 176.0, 104.0], [128.0, 108.0, 126.0, 74.0], [58.0, 112.0, 46.0, 154.0], [58.0, 112.0, 86.0, 114.0]], NODES=[[100.0, 22.0], [62.0, 34.0], [36.0, 64.0], [94.0, 58.0], [150.0, 78.0], [24.0, 104.0], [70.0, 86.0], [40.0, 136.0], [104.0, 146.0], [148.0, 128.0], [72.0, 172.0], [124.0, 174.0], [128.0, 108.0], [176.0, 104.0], [58.0, 112.0]];
+const cv=document.getElementById('gl'),ctx=cv.getContext('2d'),stage=document.querySelector('.stage');
+const tip=document.getElementById('tip'),hud=document.getElementById('hud');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, sm=t=>t*t*(3-2*t);
+const TAU=Math.PI*2, ang=(a,b)=>{let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
+let W=0,H=0,DPR=1,mobile=false;
+function size(){DPR=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);mobile=W<861}
+size();addEventListener('resize',size);
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const N=W<861?160:240;
+
+/* ---------- 1. esfera: fibonacci + vizinhos ---------- */
+const S=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),t=i*2.39996323;S.push([Math.cos(t)*r,y,Math.sin(t)*r])}
+const E=[],seen=new Set(),adj=S.map(()=>[]);
+for(let i=0;i<N;i++){const d=[];for(let j=0;j<N;j++)if(j!==i){const a=S[i],b=S[j];d.push([(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2,j])}
+ d.sort((p,q)=>p[0]-q[0]);for(let k=0;k<3;k++){const j=d[k][1],key=i<j?i+'-'+j:j+'-'+i;if(!seen.has(key)){seen.add(key);E.push([i,j,0]);adj[i].push(j);adj[j].push(i)}}}
+/* partes da operação nos pontos marcados */
+const NAMES=[["Pedido","entra por WhatsApp, e-mail ou vendedor"],["ERP","o sistema que você já tem"],["Estoque","lote, validade e saldo real"],["WhatsApp","onde o cliente já está"],
+ ["Nota fiscal","sai do pedido, sem redigitar"],["Planilha","a que segura a empresa hoje"],["Financeiro","contas a pagar e a receber"],["E-mail","pedido em PDF no anexo"],
+ ["Banco","extrato e conciliação"],["Compras","reposição antes de faltar"],["Boleto","emitido e baixado"],["Comissão","calculada, não digitada"],
+ ["Expedição","separação e entrega"],["Painel","o número do dia, sem pedir"],["Cliente","status e segunda via"],["Caixa","o que entrou e o que sai"]];
+const named=NAMES.map((n,k)=>({i:Math.floor((k+.5)*N/NAMES.length+((k%2)?3:-3)),n:n[0],d:n[1],code:'N-'+String(k+1).padStart(2,'0')}));
+/* ordem de conexão: onda a partir do Pedido */
+const dist=new Array(N).fill(1e9);dist[named[0].i]=0;const q=[named[0].i];
+while(q.length){const v=q.shift();for(const w of adj[v])if(dist[w]>dist[v]+1){dist[w]=dist[v]+1;q.push(w)}}
+const maxD=Math.max(...dist.filter(d=>d<1e9));for(const e of E)e[2]=(Math.max(dist[e[0]],dist[e[1]])+rnd()*1.2)/(maxD+1.2);
+
+/* ---------- 2. planta: distribuidora em arame ---------- */
+const P=[],k=.6,B=-.42;
+const box=(x0,x1,y0,y1,z0,z1)=>{const c=[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]];
+ [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([a,b])=>P.push([c[a],c[b]]))};
+const FL=[[-1.75,-1.05],[1.75,-1.05],[1.75,1.05],[-1.75,1.05]];
+for(let i=0;i<4;i++){const a=FL[i],b=FL[(i+1)%4];P.push([[a[0]*k,B,a[1]*k],[b[0]*k,B,b[1]*k]])}
+box(-1.62*k,-.9*k,B,B+.34,-.92*k,.92*k);                       /* doca */
+box(-.75*k,.6*k,B,B+.62,-.92*k,.92*k);                          /* estoque */
+for(const zc of[-.58,0,.58])box(-.62*k,.47*k,B,B+.46,(zc-.13)*k,(zc+.13)*k); /* porta-paletes */
+box(.75*k,1.62*k,B,B+.3,-.92*k,-.12*k);                         /* expedição */
+box(.75*k,1.62*k,B,B+.46,.12*k,.92*k);                          /* escritório */
+for(let i=0;i<4;i++)P.push([[(-1.62+i*.17)*k,B+.34,-.92*k],[(-1.62+i*.17)*k,B,-.92*k]]); /* portas da doca */
+const AREAS=[{p:[-1.26*k,B+.34,.5*k],c:'A-01',n:'Doca · recebimento',up:34,dx:-26},{p:[-.55*k,B+.62,-.75*k],c:'A-02',n:'Estoque · lote e validade',up:56,dx:-24},
+ {p:[1.45*k,B+.3,-.75*k],c:'A-03',n:'Expedição',up:22,dx:34},{p:[1.3*k,B+.46,.6*k],c:'A-04',n:'Escritório · financeiro',up:30,dx:30}];
+const AX=[-1.75,-.82,.0,.68,1.75].map((x,i)=>({l:'ABCDE'[i],a:[x*k,B,-1.32*k],b:[x*k,B,1.22*k],t:[x*k,B,1.42*k]}));
+const AZ=[-1.05,0,1.05].map((z,i)=>({l:String(i+1),a:[-2.02*k,B,z*k],b:[1.95*k,B,z*k],t:[-2.2*k,B,z*k]}));
+const H2=B+.2,FLOWS=[{n:'pedido',pts:[[-1.26*k,H2,0],[-.08*k,H2,0],[-.08*k,H2,-.52*k],[1.18*k,H2,-.52*k]]},
+ {n:'nota fiscal',pts:[[-.08*k,H2+.06,.1*k],[.4*k,H2+.06,.52*k],[1.18*k,H2+.06,.52*k]]},
+ {n:'baixa',pts:[[1.18*k,H2-.06,-.4*k],[1.18*k,H2-.06,.4*k]]}];
+
+/* ---------- 3. marca: a própria logo ---------- */
+const LG=[],LGc=[],u=(x,y)=>[(x-100)/94,-(y-100)/94,0];
+{const a0=Math.atan2(64.8-100,182.8-100),a1=Math.atan2(17.2-100,135.2-100)+TAU,n=64;
+ for(let i=0;i<n;i++){const t0=a0+(a1-a0)*i/n,t1=a0+(a1-a0)*(i+1)/n;LG.push([u(100+90*Math.cos(t0),100+90*Math.sin(t0)),u(100+90*Math.cos(t1),100+90*Math.sin(t1)),'arc',i/n])}}
+LG.push([u(46,154),u(164,36),'main']);LG.push([u(160.6,60.6),u(167,33),'main']);LG.push([u(167,33),u(139.4,39.4),'main']);
+for(const l of NET)LG.push([u(l[0],l[1]),u(l[2],l[3]),'net']);
+const BIG=[u(46,154),u(86,114),u(126,74)];
+const NR=[[3.0, 0.53], [3.6, 0.65], [3.1, 0.56], [4.6, 0.83], [3.9, 0.71], [3.0, 0.53], [4.7, 0.86], [3.3, 0.59], [4.4, 0.8], [3.8, 0.68], [3.4, 0.62], [3.3, 0.59], [4.9, 0.89], [3.1, 0.56], [4.2, 0.77]],LO=[0.32, 0.37, 0.41, 0.33, 0.41, 0.29, 0.39, 0.47, 0.49, 0.44, 0.35, 0.46, 0.3, 0.35, 0.45, 0.5, 0.33, 0.37, 0.42, 0.41, 0.39, 0.38, 0.49, 0.35, 0.43, 0.34, 0.33, 0.43, 0.4, 0.51, 0.48, 0.48];
+const ARC=[];{const a0=Math.atan2(64.8-100,182.8-100),a1=Math.atan2(17.2-100,135.2-100)+TAU;for(let i=0;i<=96;i++){const t=a0+(a1-a0)*i/96;ARC.push(u(100+90*Math.cos(t),100+90*Math.sin(t)))}}
+const GA=u(10,190),GB=u(190,10),U=sc=>sc/94;
+
+/* amostra N pontos ao longo de segmentos */
+function sample(segs,wf){const L=segs.map(s=>Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1],s[1][2]-s[0][2])*(wf?wf(s):1)),T=L.reduce((a,b)=>a+b,0),out=[];
+ for(let i=0;i<N;i++){let t=(i+rnd()*.6)/N*T,j=0;while(j<L.length-1&&t>L[j]){t-=L[j];j++}const f=clamp(t/L[j]),s=segs[j];out.push([lerp(s[0][0],s[1][0],f),lerp(s[0][1],s[1][1],f),lerp(s[0][2],s[1][2],f)])}
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
+const PT=sample(P), LT=sample(LG,s=>s[2]==='net'?.35:s[2]==='main'?1.6:1);
+NODES.forEach((n,i)=>{LT[i*3%N]=u(n[0],n[1])});
+const DL=S.map(()=>rnd()*.32), SW=S.map(()=>[rnd()-.5,rnd()-.5,rnd()-.5]);
+
+/* ---------- câmera e interação ---------- */
+let yaw=0,pitch=0,cyw=1,syw=0,cp=1,sp=0,cx=0,cy=0,sc=1,D=3.4;
+const pr=(p,o)=>{const x=p[0]*cyw-p[2]*syw,z0=p[0]*syw+p[2]*cyw,y=p[1]*cp-z0*sp,z=p[1]*sp+z0*cp,f=D/(D-z);o.x=cx+x*sc*f;o.y=cy-y*sc*f;o.z=z;o.f=f;return o};
+let autoYaw=.6,uY=0,uP=0,vY=0,vP=0,drag=null,mx=-1e4,my=-1e4,nx=0,ny=0;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};cv.classList.add('drag')});
+addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;nx=mx/W*2-1;ny=my/H*2-1;
+ if(drag&&e.pointerId===drag.id){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)>2)drag.moved=true;
+  if(e.pointerType!=='touch'||Math.abs(dx)>Math.abs(dy)){vY=dx*.0055;vP=dy*.004;uY+=vY;uP=clamp(uP+vP,-.9,.9)}drag.x=e.clientX;drag.y=e.clientY}});
+addEventListener('pointerup',()=>{drag=null;cv.classList.remove('drag')});
+addEventListener('pointercancel',()=>{drag=null;cv.classList.remove('drag')});
+cv.addEventListener('pointerleave',()=>{if(!drag){mx=my=-1e4}});
+
+/* scroll */
+const STOPS=[0,.85,1.95,2.65,3.75],SEG=9;
+const total=()=>stage.offsetHeight-innerHeight;
+const rNow=()=>{const T=total();return T>0?clamp(-stage.getBoundingClientRect().top/T):0};
+const mapS=r=>{const v=r*SEG,i=Math.min(SEG-1,Math.floor(v)),f=v-i;if(i%2===0)return STOPS[i/2];const k=(i-1)/2;return lerp(STOPS[k],STOPS[k+1],(1-Math.cos(Math.PI*f))/2)};
+const sNow=()=>mapS(rNow());
+const center=k=>(2*k+.5)/SEG;
+const goStop=k=>scrollTo({top:stage.offsetTop+center(k)*total(),behavior:RM?'auto':'smooth'});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();goStop(+b.dataset.go)}));
+/* avançar e voltar, como stories: botões e setas do teclado */
+const nbP=document.querySelector('.nb.prev'),nbN=document.querySelector('.nb.next');
+const stopAt=r=>Math.min(4,Math.floor((r*SEG+.5)/2));
+const next=()=>{const k=stopAt(rNow());nbN.classList.remove('nudge');if(k<4)goStop(k+1);else document.getElementById('contato').scrollIntoView({behavior:RM?'auto':'smooth'})};
+const prev=()=>{const r=rNow(),k=stopAt(r);goStop(r>center(k)+.02?k:Math.max(0,k-1))};
+nbN.addEventListener('click',next);nbP.addEventListener('click',prev);
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select'))return;
+ if(e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}});
+const bars=[...document.querySelectorAll('.bars i')],barB=[...document.querySelectorAll('.bars button')],dkN=document.getElementById('dk-n'),dkT=document.getElementById('dk-t');
+const panels=[...document.querySelectorAll('.panel')].map(el=>({el,a:+el.dataset.a,b:+el.dataset.b,h:el.querySelector('h1,h2')}));
+const SHEET=['Esfera de operação','Rede conectada','Planta · distribuidora','Fluxo de dados','Marca'];
+const tbF=document.getElementById('tb-f'),tbD=document.getElementById('tb-d');
+
+/* pulsos de dado nas ligações */
+const PULSES=Array.from({length:mobile?10:18},()=>({e:-1,t:1,sp:.6+rnd()*.8}));
+let rS=rNow(),s=mapS(rS),last=performance.now(),fps=60,fr=0,cur=-1,hov=null,time=0;
+const tmp={x:0,y:0,z:0,f:1},Q=S.map(()=>({x:0,y:0,z:0,f:1})),pos=S.map(p=>[...p]);
+const BK=Array.from({length:12},()=>[]);
+const GLOW=(()=>{const g=document.createElement('canvas');g.width=g.height=64;const x=g.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(232,243,255,1)');r.addColorStop(.35,'rgba(170,205,245,.45)');r.addColorStop(1,'rgba(140,184,232,0)');x.fillStyle=r;x.fillRect(0,0,64,64);return g})();
+const rgba=(a,c='140,184,232')=>`rgba(${c},${a<0?0:a>1?1:a})`;
+
+function seg(a,b,o1,o2){pr(a,o1);pr(b,o2);ctx.moveTo(o1.x,o1.y);ctx.lineTo(o2.x,o2.y)}
+const A1={x:0,y:0,z:0,f:1},A2={x:0,y:0,z:0,f:1};
+
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;fps=lerp(fps,1/Math.max(dt,.001),.05);
+ const rT=rNow();rS=(RM||!isFinite(rS))?rT:rS+(rT-rS)*(1-Math.exp(-dt*6));s=mapS(rS);const target=rT;
+ const c=sm(clamp(s/.85)), m1=clamp((s-.95)/.95), m2=clamp((s-2.75)/.95), e1=ease(m1), e2=ease(m2);
+ const flow=sm(clamp((s-2.0)/.55))*(1-sm(clamp(m2*2.2)));
+
+ /* câmera */
+ if(!drag){uY+=vY;uP=clamp(uP+vP,-.9,.9);vY*=.93;vP*=.9;if(m1>.3){uY*=.95;uP*=.95}}
+ autoYaw=(autoYaw+(RM?0:dt*.16*(1-e1)))%TAU;
+ const y0=autoYaw+uY,y1=-.66+uY,y2=uY*.3+(RM?0:nx*.07);
+ yaw=y0-ang(y0,y1)*e1;yaw=lerp(yaw,y2,e2);
+ pitch=lerp(lerp(.3+uP,.5+uP,e1),uP*.3+(RM?0:ny*.05),e2);
+ D=lerp(3.4,9,sm(e1));cyw=Math.cos(yaw);syw=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
+ if(mobile){cx=W*.5;cy=H*.3;sc=Math.min(W*.36,H*.2)*lerp(1,.82,sm(e1)*(1-e2))}else{const nar=W<1240;cx=W*(nar?.7:.6);cy=H*.52;sc=Math.min(W*(nar?.19:.235),H*.29)*lerp(1,.9,sm(e1)*(1-e2))*lerp(1,1.08,e2)}
+
+ ctx.clearRect(0,0,W,H);ctx.lineCap='round';
+
+ /* posições dos pontos */
+ for(let i=0;i<N;i++){const t1=ease(clamp((m1-DL[i])/.68)),t2=ease(clamp((m2-DL[i])/.68)),b=1+(RM?0:.012*Math.sin(time*1.3+i));
+  const a=S[i],p=PT[i],l=LT[i],w=SW[i],h1=Math.sin(Math.PI*t1)*.55,h2=Math.sin(Math.PI*t2)*.5,o=pos[i];
+  for(let d=0;d<3;d++)o[d]=lerp(lerp(a[d]*b,p[d],t1),l[d],t2)+w[d]*(h1+h2);
+  pr(o,Q[i])}
+
+ /* esfera: ligações */
+ const aS=1-e1;
+ if(aS>.01){let on=0;ctx.lineWidth=1;
+  for(const b of BK)b.length=0;
+  for(const e of E){const r=sm(clamp((c*1.2-e[2])*5)),A=Q[e[0]],Bq=Q[e[1]],dz=(A.z+Bq.z)*.5,da=.35+.65*clamp((dz+1)/2);
+   if(r>.5)on++;const al=(.05+.5*r)*da*aS*aS;if(al<.01)continue;BK[Math.min(11,Math.round(al*20))].push(A.x,A.y,Bq.x,Bq.y)}
+  for(let b=1;b<BK.length;b++){const L=BK[b];if(!L.length)continue;ctx.strokeStyle=rgba(b/20);ctx.beginPath();for(let j=0;j<L.length;j+=4){ctx.moveTo(L[j],L[j+1]);ctx.lineTo(L[j+2],L[j+3])}ctx.stroke()}
+  E.on=on;
+  /* dado correndo */
+  if(c>.15&&!RM){ctx.globalCompositeOperation='lighter';for(const p of PULSES){p.t+=dt*p.sp;
+    if(p.t>=1){p.t=0;let tries=0;do{p.e=Math.floor(rnd()*E.length);tries++}while(tries<20&&E[p.e][2]>c*1.2-.15)}
+    if(p.e<0)continue;const e=E[p.e],A=Q[e[0]],Bq=Q[e[1]],x=lerp(A.x,Bq.x,p.t),y=lerp(A.y,Bq.y,p.t),al=aS*c*(.4+.6*clamp(((A.z+Bq.z)/2+1)/2));
+    ctx.globalAlpha=clamp(al);ctx.drawImage(GLOW,x-8,y-8,16,16)}ctx.globalAlpha=1;
+   ctx.globalCompositeOperation='source-over'}}
+
+ /* planta */
+ const aP=sm(clamp((m1-.45)/.55))*(1-sm(clamp(m2/.45)));
+ if(aP>.01){
+  ctx.setLineDash([2,5]);ctx.lineWidth=1;ctx.strokeStyle=rgba(.22*aP);ctx.beginPath();for(const a of AX.concat(AZ))seg(a.a,a.b,A1,A2);ctx.stroke();ctx.setLineDash([]);
+  ctx.font='500 9px "Martian Mono",monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const a of AX.concat(AZ)){pr(a.t,A1);ctx.strokeStyle=rgba(.5*aP);ctx.beginPath();ctx.arc(A1.x,A1.y,9,0,TAU);ctx.stroke();ctx.fillStyle=rgba(.85*aP,'233,238,244');ctx.fillText(a.l,A1.x,A1.y+.5)}
+  ctx.lineWidth=1.15;for(const sgm of P){pr(sgm[0],A1);pr(sgm[1],A2);const da=.45+.55*clamp(((A1.z+A2.z)/2+1)/2);ctx.strokeStyle=rgba(.75*aP*da);ctx.beginPath();ctx.moveTo(A1.x,A1.y);ctx.lineTo(A2.x,A2.y);ctx.stroke()}
+  /* cotas */
+  const d1=[-1.75*k,B,-1.24*k],d2=[1.75*k,B,-1.24*k];pr(d1,A1);pr(d2,A2);ctx.strokeStyle=rgba(.45*aP);ctx.beginPath();ctx.moveTo(A1.x,A1.y);ctx.lineTo(A2.x,A2.y);ctx.stroke();
+  for(const o of[A1,A2]){ctx.beginPath();ctx.moveTo(o.x-4,o.y+4);ctx.lineTo(o.x+4,o.y-4);ctx.stroke()}
+  
+  /* chamadas das áreas */
+  if(aP>.4){ctx.textAlign='left';for(let i=0;i<AREAS.length;i++){const a=AREAS[i];pr(a.p,A1);const al=clamp((aP-.4)/.6),up=a.up*(mobile?.6:1),dx=a.dx*(mobile?.5:1);
+   ctx.strokeStyle=rgba(.7*al);ctx.beginPath();ctx.moveTo(A1.x,A1.y);ctx.lineTo(A1.x,A1.y-up);ctx.lineTo(A1.x+dx,A1.y-up);ctx.stroke();
+   ctx.fillStyle=rgba(al,'140,184,232');ctx.fillRect(A1.x-2.5,A1.y-2.5,5,5);
+   ctx.font='500 9.5px "Martian Mono",monospace';const tx=dx>0?A1.x+dx+6:A1.x+dx-6;ctx.textAlign=dx>0?'left':'right';
+   ctx.fillStyle=rgba(al,'214,232,255');ctx.fillText(a.c,tx,A1.y-up-7);if(!mobile){ctx.fillStyle=rgba(.85*al,'142,155,172');ctx.fillText(a.n.toUpperCase(),tx,A1.y-up+7)}}}}
+
+ /* fluxo de dados */
+ if(flow>.01){ctx.lineWidth=1.6;for(const fl of FLOWS){ctx.strokeStyle=rgba(.55*flow,'214,232,255');ctx.beginPath();for(let i=0;i<fl.pts.length;i++){pr(fl.pts[i],A1);i?ctx.lineTo(A1.x,A1.y):ctx.moveTo(A1.x,A1.y)}ctx.stroke()}
+  ctx.globalCompositeOperation='lighter';
+  for(let f=0;f<FLOWS.length;f++){const pts=FLOWS[f].pts,segs=pts.length-1;for(let j=0;j<3;j++){let t=((RM?.3:time*.32)+j/3+f*.17)%1,g=t*segs,si=Math.min(segs-1,Math.floor(g)),ft=g-si;
+    const p=[lerp(pts[si][0],pts[si+1][0],ft),lerp(pts[si][1],pts[si+1][1],ft),lerp(pts[si][2],pts[si+1][2],ft)];pr(p,A1);
+    ctx.globalAlpha=clamp(flow);ctx.drawImage(GLOW,A1.x-14,A1.y-14,28,28)}}ctx.globalAlpha=1;
+  ctx.globalCompositeOperation='source-over';
+  ctx.font='400 9px "Martian Mono",monospace';ctx.textAlign='center';for(const fl of FLOWS){const m=fl.pts[Math.floor(fl.pts.length/2)];pr(m,A1);ctx.fillStyle=rgba(.9*flow,'214,232,255');ctx.fillText('— '+fl.n+' —',A1.x,A1.y-12)}}
+
+ /* marca */
+ const aL=sm(clamp((m2-.5)/.5));
+ if(aL>.01){const k1=U(sc);ctx.save();ctx.globalAlpha=aL;ctx.lineCap='round';ctx.lineJoin='round';
+  /* rede: linhas e nós com a opacidade do arquivo original */
+  ctx.lineWidth=Math.max(1,1.1*k1);for(let i=0;i<NET.length;i++){const l=NET[i];pr(u(l[0],l[1]),A1);pr(u(l[2],l[3]),A2);ctx.strokeStyle=rgba(LO[i]);ctx.beginPath();ctx.moveTo(A1.x,A1.y);ctx.lineTo(A2.x,A2.y);ctx.stroke()}
+  for(let i=0;i<NODES.length;i++){pr(u(NODES[i][0],NODES[i][1]),A1);ctx.fillStyle=rgba(NR[i][1]);ctx.beginPath();ctx.arc(A1.x,A1.y,NR[i][0]*k1,0,TAU);ctx.fill()}
+  /* anel: um traço só, degradê de baixo-esquerda (claro) para cima-direita (azul), como na marca */
+  pr(GA,A1);pr(GB,A2);const gr=ctx.createLinearGradient(A1.x,A1.y,A2.x,A2.y);gr.addColorStop(0,'#EEF1F5');gr.addColorStop(1,'#8CB8E8');
+  ctx.strokeStyle=gr;ctx.lineWidth=6*k1;ctx.beginPath();ARC.forEach((p,i)=>{pr(p,A1);i?ctx.lineTo(A1.x,A1.y):ctx.moveTo(A1.x,A1.y)});ctx.stroke();
+  /* caminho e seta */
+  ctx.strokeStyle='#EEF1F5';ctx.lineWidth=7*k1;ctx.beginPath();pr(u(46,154),A1);ctx.moveTo(A1.x,A1.y);pr(u(164,36),A1);ctx.lineTo(A1.x,A1.y);ctx.stroke();
+  ctx.beginPath();[[160.6,60.6],[167,33],[139.4,39.4]].forEach((q,i)=>{pr(u(q[0],q[1]),A1);i?ctx.lineTo(A1.x,A1.y):ctx.moveTo(A1.x,A1.y)});ctx.stroke();
+  for(const b of BIG){pr(b,A1);ctx.fillStyle='#EEF1F5';ctx.beginPath();ctx.arc(A1.x,A1.y,8.5*k1,0,TAU);ctx.fill();ctx.fillStyle='#8CB8E8';ctx.beginPath();ctx.arc(A1.x,A1.y,3.6*k1,0,TAU);ctx.fill()}
+  ctx.restore()}
+
+ /* pontos */
+ const pa=1-aL;ctx.fillStyle='#D6E8FF';
+ for(let i=0;i<N;i++){const o=Q[i],da=.25+.75*clamp((o.z+1)/2),r=(1.1+.9*da)*o.f;ctx.globalAlpha=clamp(da*pa);ctx.fillRect(o.x-r/2,o.y-r/2,r,r)}
+ ctx.globalAlpha=1;
+
+ /* pontos marcados + mouse */
+ hov=null;
+ if(aS>.05){ctx.font='400 9px "Martian Mono",monospace';ctx.textAlign='left';ctx.textBaseline='middle';let best=24;
+  for(const n of named){const o=Q[n.i],front=clamp((o.z+.15)/.6),al=aS*(.25+.75*front);ctx.strokeStyle=rgba(al,'214,232,255');ctx.lineWidth=1;ctx.strokeRect(o.x-4.5,o.y-4.5,9,9);
+   if(front>.35&&c>.2){ctx.fillStyle=rgba(al*.8*c,'142,155,172');ctx.fillText(n.n.toUpperCase(),o.x+10,o.y)}
+   const d=Math.hypot(o.x-mx,o.y-my);if(d<best&&front>.2){best=d;hov=n}}
+  if(hov){const o=Q[hov.i];ctx.strokeStyle=rgba(.6*aS,'214,232,255');ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(o.x-60,o.y);ctx.lineTo(o.x+60,o.y);ctx.moveTo(o.x,o.y-60);ctx.lineTo(o.x,o.y+60);ctx.stroke();ctx.setLineDash([]);
+   ctx.strokeStyle=rgba(aS,'214,232,255');ctx.beginPath();ctx.arc(o.x,o.y,11,0,TAU);ctx.stroke()}}
+ if(hov){const o=Q[hov.i];tip.innerHTML='<b>'+hov.code+' · '+hov.n+'</b>'+hov.d;tip.style.opacity=1;const tw=tip.offsetWidth;tip.style.left=Math.min(W-tw-16,o.x+18)+'px';tip.style.top=(o.y+16)+'px';cv.style.cursor=drag?'grabbing':'crosshair'}
+ else{tip.style.opacity=0;cv.style.cursor=''}
+
+ /* painéis */
+ const active=stopAt(rS);
+ if(active!==cur){cur=active;panels.forEach((p,i)=>p.el.classList.toggle('on',i===cur));barB.forEach((b,i)=>b.setAttribute('aria-current',String(i===cur)));tbF.textContent='0'+cur+' / 04';tbD.textContent=SHEET[cur];dkN.textContent='0'+cur;dkT.textContent=SHEET[cur]}
+ for(let i=0;i<5;i++)bars[i].style.setProperty('--f',i?clamp((s-STOPS[i-1])/(STOPS[i]-STOPS[i-1])).toFixed(3):'1');
+ nbP.setAttribute('aria-disabled',String(target<.05));
+ if(++fr%8===0)hud.innerHTML=`<span>Rot <b>${(yaw*57.3%360).toFixed(1).padStart(6,' ')}°</b> / <b>${(pitch*57.3).toFixed(1)}°</b></span><span>Nós <b>${N}</b></span><span>Ligações <b>${aS>.01?(E.on||0):E.length}/${E.length}</b></span><span>Quadros <b>${Math.round(fps)}</b></span><span>Bibliotecas <b>0</b></span>`;
+ requestAnimationFrame(frame)}
+
+/* entrada do título */
+const h1=document.querySelector('h1');
+if(!RM&&h1.animate){h1.animate([{fontStretch:'62%',fontWeight:200,opacity:0,letterSpacing:'.02em'},{fontStretch:'112%',fontWeight:720,opacity:1,letterSpacing:'-.025em'}],{duration:1400,easing:'cubic-bezier(.2,.7,.1,1)'})}
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(frame));
+console.log('%cForward Systems','font:700 15px Archivo,sans-serif;color:#8CB8E8','\nAbriu o console? Então você vai gostar de saber: a esfera não usa nenhuma biblioteca 3D. É canvas, trigonometria e uma projeção em perspectiva escrita à mão.');
+})();
+</script>
+</body>
+</html>
